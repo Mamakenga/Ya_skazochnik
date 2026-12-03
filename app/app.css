@@ -25,9 +25,9 @@
 }
 
 * { box-sizing: border-box; }
+html { background: var(--bg-2); }
 html, body {
   min-height: 100dvh;
-  background: var(--bg-2);
   color: var(--text);
   font: 16px/1.5 var(--sans);
   -webkit-tap-highlight-color: transparent;
@@ -40,12 +40,13 @@ body::after {
   z-index: -1;
   /* затемнение по центру, чтобы текст и кнопки читались, а фонарь и замок светились по краям */
   background:
+    linear-gradient(180deg, rgba(15, 10, 32, .75) 0, rgba(15, 10, 32, 0) 120px),
     radial-gradient(80% 50% at 50% 48%, rgba(21, 16, 42, .38), rgba(21, 16, 42, 0) 80%),
     linear-gradient(180deg, rgba(21, 16, 42, .15), rgba(21, 16, 42, .05) 40%, rgba(21, 16, 42, .35));
 }
 @media (min-aspect-ratio: 1/1) {
   body::before { background-image: url("img/bg-desktop.webp"); background-position: center; }
-  body::after { background: radial-gradient(40% 60% at 50% 50%, rgba(21, 16, 42, .4), rgba(21, 16, 42, 0) 80%); }
+  body::after { background: linear-gradient(180deg, rgba(15, 10, 32, .75) 0, rgba(15, 10, 32, 0) 120px), radial-gradient(40% 60% at 50% 50%, rgba(21, 16, 42, .4), rgba(21, 16, 42, 0) 80%); }
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
@@ -187,13 +188,13 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 
 
 /* ================= Сказочное оформление ================= */
-.brand {
-  font-size: 34px;
+.brand { font-size: 34px; display: inline-flex; align-items: center; gap: .18em; }
+.brand-text {
   background: linear-gradient(180deg, #fff1c9 10%, var(--gold) 70%, #b9822e);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 10px rgba(255, 196, 92, .45));
+  filter: drop-shadow(0 1px 2px rgba(12, 8, 26, .95)) drop-shadow(0 0 10px rgba(255, 196, 92, .4));
 }
-.brand::after { content: " ✦"; font-size: .55em; vertical-align: .55em; color: var(--gold-2); -webkit-text-fill-color: var(--gold-2); }
+.lamp { width: .6em; height: .9em; flex: none; margin-top: -.12em; filter: drop-shadow(0 1px 2px rgba(12, 8, 26, .95)) drop-shadow(0 0 6px rgba(255, 200, 110, .6)); }
 .icon-btn { background: var(--surface); border-color: var(--line); color: var(--gold-2); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .icon-btn[aria-pressed="true"] { box-shadow: var(--glow); }
 
@@ -229,7 +230,6 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   padding: 12px 14px 14px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .trail-head h2 { color: var(--gold-2); }
-.trail-head h2::before { content: "✦ "; font-size: .7em; vertical-align: .15em; color: var(--gold); }
 .trail button { border-color: rgba(240, 196, 110, .25); }
 .trail button[aria-current="true"] { border-color: var(--gold-2); box-shadow: 0 0 12px rgba(255, 210, 120, .55); }
 .link-btn { color: var(--gold-2); }
