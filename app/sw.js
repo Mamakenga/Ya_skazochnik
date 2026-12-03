@@ -1,6 +1,6 @@
 // Офлайн-режим: оболочка приложения кешируется при установке,
 // картинки карточек и шрифты — по мере просмотра (а потом в фоне догружаются все).
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL = `shell-${VERSION}`;
 const MEDIA = 'media-v1';
 const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'cards.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'favicon.ico', 'icons/favicon-32.png'];
@@ -37,11 +37,15 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin === location.origin) {
-    // оболочка: отдаём из кеша сразу, обновляем в фоне
+    // оболочка: сначала сеть (чтобы правки сразу были видны), без сети — из кеша
     e.respondWith(caches.open(SHELL).then(async c => {
-      const hit = await c.match(req, { ignoreSearch: true });
-      const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
-      return hit || net;
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (res.ok) c.put(req, res.clone());
+        return res;
+      } catch {
+        return (await c.match(req, { ignoreSearch: true })) || Response.error();
+      }
     }));
   }
 });
