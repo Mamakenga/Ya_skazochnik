@@ -185,3 +185,4 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+#sheet-h:focus { outline: none; }

@@ -202,7 +202,9 @@
   function openSheet() {
     lastFocus = document.activeElement;
     el.sheet.hidden = false; el.backdrop.hidden = false;
-    el.sheetClose.focus();
+    // фокус на заголовок (не на кнопку внизу — иначе шторка открывается прокрученной)
+    el.sheet.scrollTop = 0;
+    $('sheet-h').focus({ preventScroll: true });
     tg?.BackButton?.show();
   }
   function closeSheet() {
