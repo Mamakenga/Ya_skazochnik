@@ -1,53 +1,51 @@
 :root {
-  --bg: #1b1430;
-  --bg-2: #120d22;
-  --surface: #261d42;
-  --line: rgba(232, 184, 100, .22);
-  --text: #f4ecdc;
-  --muted: #b8adc9;
-  --gold: #e8b864;
-  --gold-2: #f3d08f;
-  --on-gold: #2a1a08;
-  --final: #8fd1b4;
-  --final-ink: #0f2a20;
-  --focus: #ffd98a;
-  --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  /* Сказочная ночная палитра — в тон фону с фонарём и замком */
+  --bg: #241b3d;
+  --bg-2: #15102a;
+  --surface: rgba(30, 22, 54, .6);
+  --surface-solid: #251c40;
+  --line: rgba(240, 196, 110, .38);
+  --text: #f7eedb;
+  --muted: #cfc2e0;
+  --gold: #e9b65c;
+  --gold-2: #ffd98e;
+  --on-gold: #3a2410;
+  --parch-1: #f8e8c2;
+  --parch-2: #e2bd78;
+  --final-1: #fbecb0;
+  --final-2: #9dd8b8;
+  --final-ink: #20331f;
+  --focus: #ffe2a3;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .5);
+  --glow: 0 0 24px rgba(255, 196, 92, .35);
   --radius: 18px;
   --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --sans: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #f5ecda; --bg-2: #eadbbd; --surface: #fffaf0;
-    --line: rgba(122, 82, 24, .22); --text: #33241a; --muted: #6d5a48;
-    --gold: #a8711c; --gold-2: #c58a2c; --on-gold: #fffaf0;
-    --final: #2f7d5e; --final-ink: #ffffff; --focus: #7a4a00;
-    --shadow: 0 16px 40px rgba(90, 60, 20, .22);
-    color-scheme: light;
-  }
-}
-:root[data-theme="light"] {
-  --bg: #f5ecda; --bg-2: #eadbbd; --surface: #fffaf0;
-  --line: rgba(122, 82, 24, .22); --text: #33241a; --muted: #6d5a48;
-  --gold: #a8711c; --gold-2: #c58a2c; --on-gold: #fffaf0;
-  --final: #2f7d5e; --final-ink: #ffffff; --focus: #7a4a00;
-  --shadow: 0 16px 40px rgba(90, 60, 20, .22);
-  color-scheme: light;
-}
 
 * { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
+html, body {
   min-height: 100dvh;
-  background:
-    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 60%),
-    linear-gradient(180deg, var(--bg), var(--bg-2));
-  background-attachment: fixed;
+  background: var(--bg-2);
   color: var(--text);
   font: 16px/1.5 var(--sans);
   -webkit-tap-highlight-color: transparent;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+/* Картинка фона — отдельным фиксированным слоем (background-attachment: fixed не работает на iOS) */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+body::before { background: url("img/bg-mobile.webp") center 30% / cover no-repeat, var(--bg); }
+body::after {
+  z-index: -1;
+  /* затемнение по центру, чтобы текст и кнопки читались, а фонарь и замок светились по краям */
+  background:
+    radial-gradient(80% 50% at 50% 48%, rgba(21, 16, 42, .38), rgba(21, 16, 42, 0) 80%),
+    linear-gradient(180deg, rgba(21, 16, 42, .15), rgba(21, 16, 42, .05) 40%, rgba(21, 16, 42, .35));
+}
+@media (min-aspect-ratio: 1/1) {
+  body::before { background-image: url("img/bg-desktop.webp"); background-position: center; }
+  body::after { background: radial-gradient(40% 60% at 50% 50%, rgba(21, 16, 42, .4), rgba(21, 16, 42, 0) 80%); }
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
@@ -186,3 +184,70 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 #sheet-h:focus { outline: none; }
+
+
+/* ================= Сказочное оформление ================= */
+.brand {
+  font-size: 34px;
+  background: linear-gradient(180deg, #fff1c9 10%, var(--gold) 70%, #b9822e);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 196, 92, .45));
+}
+.brand::after { content: " ✦"; font-size: .55em; vertical-align: .55em; color: var(--gold-2); -webkit-text-fill-color: var(--gold-2); }
+.icon-btn { background: var(--surface); border-color: var(--line); color: var(--gold-2); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.icon-btn[aria-pressed="true"] { box-shadow: var(--glow); }
+
+/* «Жили-были» — рамка как у карточки */
+.placeholder {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 214, 140, .12), transparent 60%), var(--surface);
+  border: 1.5px solid var(--line);
+  outline: 1px solid rgba(240, 196, 110, .18); outline-offset: -10px;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  box-shadow: var(--shadow), inset 0 0 40px rgba(0, 0, 0, .35);
+}
+.ph-title { color: var(--gold-2); text-shadow: 0 0 18px rgba(255, 196, 92, .45); }
+.ph-title::before, .ph-title::after { content: "❦"; display: block; font-size: 22px; color: var(--gold); opacity: .8; }
+.ph-title::before { transform: scaleY(-1); margin-bottom: 6px; }
+.ph-title::after { margin-top: 6px; }
+.ph-text { color: var(--muted); }
+.card { box-shadow: var(--shadow), var(--glow); }
+.chip { background: var(--surface); border-color: var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Кнопки — как свиток на сюжетных карточках и сияющая рамка финалов */
+.draw { border: 1.5px solid rgba(255, 228, 170, .8); box-shadow: 0 10px 26px rgba(0, 0, 0, .4), inset 0 0 0 3px rgba(120, 72, 20, .18), inset 0 2px 10px rgba(255, 255, 255, .35); }
+.draw-label { font-size: 28px; font-weight: 700; }
+.draw-story { background: radial-gradient(120% 140% at 50% 0%, var(--parch-1), var(--parch-2)); color: var(--on-gold); }
+.draw-final { background: radial-gradient(120% 140% at 30% 0%, var(--final-1), var(--final-2)); color: var(--final-ink); }
+.draw:hover { filter: brightness(1.05) drop-shadow(0 0 10px rgba(255, 210, 120, .45)); }
+.seg { background: var(--surface); border-color: var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.seg button { color: var(--muted); }
+.seg button[aria-checked="true"] { background: linear-gradient(180deg, rgba(255, 217, 142, .28), rgba(233, 182, 92, .18)); color: var(--gold-2); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* «Ваша сказка» — полупрозрачная панель */
+.trail-sec {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 14px 14px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.trail-head h2 { color: var(--gold-2); }
+.trail-head h2::before { content: "✦ "; font-size: .7em; vertical-align: .15em; color: var(--gold); }
+.trail button { border-color: rgba(240, 196, 110, .25); }
+.trail button[aria-current="true"] { border-color: var(--gold-2); box-shadow: 0 0 12px rgba(255, 210, 120, .55); }
+.link-btn { color: var(--gold-2); }
+.kbd-hint { color: var(--muted); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+
+/* Шторка «Как играть» */
+.sheet {
+  background: linear-gradient(180deg, #2c2150, #1d1636);
+  border: 1px solid var(--line); border-bottom: 0;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 220, 150, .25);
+}
+.sheet h2 { text-shadow: 0 0 14px rgba(255, 196, 92, .4); }
+.sheet-grip { background: var(--gold); opacity: .6; }
+.btn-primary { background: radial-gradient(120% 140% at 50% 0%, var(--parch-1), var(--parch-2)); color: var(--on-gold); border: 1.5px solid rgba(255, 228, 170, .8); font-family: var(--serif); font-size: 22px; }
+.rules li::marker { color: var(--gold-2); font-weight: 700; }
+.toast { background: var(--parch-1); color: var(--on-gold); box-shadow: var(--shadow); }
+
+/* переключатель финала — на всю ширину под обеими кнопками */
+.final-group { display: contents; }
+.seg { grid-column: 1 / -1; }
+@media (min-width: 900px) { .final-group { display: grid; } .seg { grid-column: auto; } }

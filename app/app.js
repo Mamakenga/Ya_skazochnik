@@ -165,24 +165,34 @@
   }
 
   /* ---------- озвучка ---------- */
-  const synth = window.speechSynthesis;
-  let ruVoice = null;
-  function pickVoice() {
-    if (!synth) return;
-    const vs = synth.getVoices().filter(v => /^ru/i.test(v.lang));
-    ruVoice = vs.find(v => /google|natural|online|milena|irina|svetlana|dariya/i.test(v.name)) || vs[0] || null;
+  // Заранее записанные mp3 (tools/build_audio.py): работают везде, включая Telegram на Android,
+  // где встроенного синтеза речи нет. Синтез браузера — только запасной вариант, если файл не загрузился.
+  const player = new Audio();
+  player.preload = 'none';
+  const synth = { cancel() { player.pause(); window.speechSynthesis?.cancel(); } };
+
+  function speakFallback(text) {
+    const s = window.speechSynthesis; if (!s) return;
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ru-RU'; u.rate = .95;
+    const ru = s.getVoices().filter(v => /^ru/i.test(v.lang));
+    u.voice = ru.find(v => /natural|online|google/i.test(v.name)) || ru[0] || null;
+    s.speak(u);
   }
-  if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
-  else { el.say.hidden = true; el.voice.hidden = true; }
 
   function speak() {
-    if (!synth || !state.current) return;
+    if (!state.current) return;
+    const c = byId.get(state.current);
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(describe(byId.get(state.current)).speech);
-    u.lang = 'ru-RU'; u.rate = .95;
-    if (ruVoice) u.voice = ruVoice;
-    synth.speak(u);
+    player.src = `audio/${c.kind}/${c.id}.mp3`;
+    player.currentTime = 0;
+    player.play().catch(err => {
+      // автоплей без нажатия может быть запрещён — это не ошибка файла
+      if (err?.name !== 'NotAllowedError') speakFallback(describe(c).speech);
+    });
   }
+  player.addEventListener('error', () => { if (state.current) speakFallback(describe(byId.get(state.current)).speech); });
 
   /* ---------- поделиться ---------- */
   async function share() {
@@ -245,7 +255,7 @@
       const app = window.Telegram?.WebApp; if (!app) return;
       tg = app;
       const applyTheme = () => {
-        document.documentElement.dataset.theme = tg.colorScheme === 'light' ? 'light' : 'dark';
+        // оформление всегда «ночное», как фон; шапку Telegram красим в тот же цвет
         const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
         try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); tg.setBottomBarColor?.(bg); } catch {}
       };
@@ -305,7 +315,7 @@
       // Если сеть не мобильная/не экономная — в фоне сохраняем всю колоду (~10 МБ) для игры без интернета
       const conn = navigator.connection;
       if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-      const urls = [...byId.values()].map(src);
+      const urls = [...byId.values()].flatMap(c => [src(c), `audio/${c.kind}/${c.id}.mp3`]);
       const go = () => reg.active?.postMessage({ type: 'precache', urls });
       'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 8000 }) : setTimeout(go, 5000);
     }).catch(() => {});
