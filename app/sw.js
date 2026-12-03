@@ -1,0 +1,56 @@
+// Офлайн-режим: оболочка приложения кешируется при установке,
+// картинки карточек и шрифты — по мере просмотра (а потом в фоне догружаются все).
+const VERSION = 'v1';
+const SHELL = `shell-${VERSION}`;
+const MEDIA = 'media-v1';
+const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'cards.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('shell-') && k !== SHELL) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.hostname === 'telegram.org') return;
+
+  const isMedia = url.pathname.includes('/img/') || url.hostname.endsWith('gstatic.com') || url.hostname === 'fonts.googleapis.com';
+  if (isMedia) {
+    // картинки и шрифты не меняются — сначала кеш
+    e.respondWith(caches.open(MEDIA).then(async c => {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok || res.type === 'opaque') c.put(req, res.clone());
+      return res;
+    }));
+    return;
+  }
+  if (url.origin === location.origin) {
+    // оболочка: отдаём из кеша сразу, обновляем в фоне
+    e.respondWith(caches.open(SHELL).then(async c => {
+      const hit = await c.match(req, { ignoreSearch: true });
+      const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+      return hit || net;
+    }));
+  }
+});
+
+// Догрузка всей колоды для офлайна — по сообщению из приложения
+self.addEventListener('message', e => {
+  if (e.data?.type !== 'precache' || !Array.isArray(e.data.urls)) return;
+  e.waitUntil(caches.open(MEDIA).then(async c => {
+    for (const u of e.data.urls) {
+      if (await c.match(u)) continue;
+      try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch { /* офлайн — докачаем в другой раз */ }
+    }
+  }));
+});
