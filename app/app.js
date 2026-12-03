@@ -80,7 +80,8 @@
     }
     return { alt: `Финал: ${c.t}`, speech: c.t };
   }
-  const src = c => `img/${c.kind}/${c.id}.webp`;
+  // ?v= — отпечаток картинки: после замены картинки адрес меняется, и у всех скачивается новая
+  const src = c => `img/${c.kind}/${c.id}.webp${c.v ? `?v=${c.v}` : ''}`;
 
   /* ---------- отрисовка ---------- */
   function show(id, animate) {
