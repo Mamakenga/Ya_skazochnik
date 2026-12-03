@@ -1,6 +1,6 @@
 // Офлайн-режим: оболочка приложения кешируется при установке,
 // картинки карточек и шрифты — по мере просмотра (а потом в фоне догружаются все).
-const VERSION = 'v11';
+const VERSION = 'v12';
 const SHELL = `shell-${VERSION}`;
 const MEDIA = 'media-v1';
 const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'cards.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'favicon.ico', 'icons/favicon-32.png', 'img/back-story.webp', 'img/back-final.webp', 'img/back-happy.webp', 'img/back-sad.webp', 'img/lamp.webp'];

@@ -125,7 +125,18 @@
     if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
     return many;
   }
+  // подпись колоды историй: «Тяни карту» в начале сказки, дальше — случайно «Поворот сюжета» или «Что дальше?»
+  const storyLabel = el.story.querySelector('.draw-label');
+  let labelFor = -1;
+  function renderStoryLabel() {
+    const n = state.trail.length;
+    if (n === labelFor) return;
+    labelFor = n;
+    storyLabel.textContent = n === 0 ? 'Тяни карту' : (Math.random() < .5 ? 'Поворот сюжета' : 'Что дальше?');
+  }
+
   function renderMeta() {
+    renderStoryLabel();
     const n = { story: state.deck.story.length, happy: state.deck.happy.length, sad: state.deck.sad.length };
     n.any = n.happy + n.sad;
     for (const [k, v] of Object.entries(n)) {
