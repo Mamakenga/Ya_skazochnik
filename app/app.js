@@ -16,7 +16,7 @@
   const el = {
     card: $('card'), img: $('card-img'), caption: $('card-caption'), placeholder: $('placeholder'),
     tools: $('card-tools'), say: $('btn-say'), share: $('btn-share'),
-    story: $('btn-story'), final: $('btn-final'), metaStory: $('meta-story'), metaFinal: $('meta-final'),
+    story: $('btn-story'), final: $('btn-final'), metaStory: $('meta-story'),
     trail: $('trail'), trailEmpty: $('trail-empty'), trailCount: $('trail-count'), newBtn: $('btn-new'),
     voice: $('btn-voice'), help: $('btn-help'), sheet: $('sheet'), backdrop: $('sheet-backdrop'), sheetClose: $('sheet-close'),
     toast: $('toast'), stage: $('stage'),
@@ -63,8 +63,8 @@
     if (!state.deck[k].length) { refill(k); reshuffled = true; }
     return { id: state.deck[k].pop(), reshuffled };
   }
-  function finalKey() {
-    if (state.mood !== 'any') return state.mood;
+  function finalKey(mood) {
+    if (mood === 'happy' || mood === 'sad') return mood;
     const h = state.deck.happy.length || ALL.happy.length;
     const s = state.deck.sad.length || ALL.sad.length;
     return rnd(h + s) < h ? 'happy' : 'sad';
@@ -128,9 +128,10 @@
   function renderMeta() {
     const s = state.deck.story.length;
     el.metaStory.textContent = `в колоде ${s} ${plural(s, 'карточка', 'карточки', 'карточек')}`;
-    const f = state.mood === 'any' ? state.deck.happy.length + state.deck.sad.length : state.deck[state.mood].length;
-    el.metaFinal.textContent = `в колоде ${f}`;
-    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mood === state.mood)));
+    const h = state.deck.happy.length, sd = state.deck.sad.length;
+    $('meta-any').textContent = `в колоде ${h + sd}`;
+    $('meta-happy').textContent = `в колоде ${h}`;
+    $('meta-sad').textContent = `в колоде ${sd}`;
     el.voice.setAttribute('aria-pressed', String(state.voice));
   }
 
@@ -141,14 +142,14 @@
 
   /* ---------- действия ---------- */
   let flying = false;
-  function draw(kind) {
+  function draw(kind, mood = 'any') {
     if (flying) return;
-    const k = kind === 'story' ? 'story' : finalKey();
+    const k = kind === 'story' ? 'story' : finalKey(mood);
     const { id, reshuffled } = take(k);
     state.trail.push(id);
     save();
     haptic();
-    flyCard(kind).then(() => {
+    flyCard(kind, mood).then(() => {
       show(id, true);
       if (reshuffled) toast(kind === 'story' ? 'Все карточки сыграли — колода перемешана заново' : 'Финалы перемешаны заново');
       if (state.voice) speak();
@@ -157,8 +158,9 @@
   }
 
   // Верхняя карта колоды рубашкой вверх летит на стол и переворачивается (дальше её «довернёт» анимация flip)
-  function flyCard(kind) {
-    const btn = kind === 'story' ? el.story : el.final;
+  function flyCard(kind, mood) {
+    const btn = kind === 'story' ? el.story : document.querySelector(`.draw-final[data-mood="${mood}"]`);
+    const back = kind === 'story' ? 'story' : mood === 'any' ? 'final' : mood;
     const top = btn.querySelector('.deck-top');
     const wrap = $('card-wrap');
     if (!top || !wrap || !top.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
@@ -166,7 +168,7 @@
     if (b.bottom < 40 || b.top > innerHeight - 40) return Promise.resolve(); // стол не виден — без полёта
     const f = document.createElement('div');
     f.className = 'flyer';
-    f.style.backgroundImage = `url("img/back-${kind === 'story' ? 'story' : 'final'}.webp")`;
+    f.style.backgroundImage = `url("img/back-${back}.webp")`;
     f.style.width = b.width + 'px'; f.style.height = b.height + 'px';
     document.body.appendChild(f);
     btn.classList.add('is-drawing');
@@ -174,7 +176,7 @@
     const s0 = a.width / b.width, w = b.width / 2;
     const at = (x, y, sc, extra = '') => `perspective(1400px) translate(${x}px, ${y}px) scale(${sc}) ${extra}`;
     const midY = Math.min(a.top, b.top + b.height * .2) - 30;
-    return f.animate([
+    const anim = f.animate([
       { transform: at(a.left, a.top, s0, 'rotate(-3deg)') },
       { transform: at((a.left + b.left) / 2, midY, (s0 + 1) / 2, 'rotate(7deg)'), offset: .5 },
       { transform: at(b.left, b.top, 1, 'rotate(0deg)') }
@@ -183,8 +185,10 @@
         { transform: at(b.left, b.top, 1, `translateX(${w}px) rotateY(0deg) translateX(-${w}px)`) },
         { transform: at(b.left, b.top, 1, `translateX(${w}px) rotateY(90deg) translateX(-${w}px)`) }
       ], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished)
-      .catch(() => {})
-      .finally(() => { f.remove(); btn.classList.remove('is-drawing'); flying = false; });
+      .catch(() => {});
+    // страховка: если анимация «застряла» (вкладка в фоне и т.п.) — не держим приложение дольше секунды
+    const guard = new Promise(r => setTimeout(r, 1000));
+    return Promise.race([anim, guard]).finally(() => { f.remove(); btn.classList.remove('is-drawing'); flying = false; });
   }
 
   function newStory() {
@@ -307,7 +311,7 @@
 
   /* ---------- события ---------- */
   el.story.addEventListener('click', () => draw('story'));
-  el.final.addEventListener('click', () => draw('final'));
+  document.querySelectorAll('.draw-final').forEach(b => b.addEventListener('click', () => draw('final', b.dataset.mood)));
   el.newBtn.addEventListener('click', newStory);
   el.say.addEventListener('click', speak);
   el.share.addEventListener('click', share);
@@ -315,17 +319,6 @@
     state.voice = !state.voice; save(); renderMeta();
     toast(state.voice ? 'Карточки будут читаться вслух' : 'Озвучка выключена');
     if (state.voice) speak(); else synth?.cancel();
-  });
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-    state.mood = b.dataset.mood; save(); renderMeta();
-  }));
-  document.querySelector('.seg').addEventListener('keydown', e => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const moods = ['any', 'happy', 'sad'];
-    const i = (moods.indexOf(state.mood) + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
-    state.mood = moods[i]; save(); renderMeta();
-    document.querySelector(`.seg [data-mood="${state.mood}"]`).focus();
-    e.preventDefault();
   });
   el.help.addEventListener('click', openSheet);
   el.sheetClose.addEventListener('click', closeSheet);

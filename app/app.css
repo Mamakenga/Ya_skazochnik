@@ -113,8 +113,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .chip svg { width: 18px; height: 18px; }
 
 /* controls */
-.controls { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
-@media (min-width: 900px) { .controls { grid-template-columns: 1fr; } }
+.controls { display: grid; gap: 14px; grid-template-columns: 1fr; }
 .draw {
   width: 100%; min-height: 76px; border: 0; border-radius: 16px; padding: 12px 16px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -126,10 +125,6 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .draw-meta { font-size: 13px; opacity: .8; }
 .draw-story { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: var(--on-gold); }
 .draw-final { background: var(--final); color: var(--final-ink); }
-.final-group { display: grid; gap: 8px; }
-.seg { display: flex; border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; background: color-mix(in srgb, var(--surface) 60%, transparent); }
-.seg button { flex: 1; border: 0; background: none; border-radius: 9px; padding: 7px 2px; font-size: 13px; color: var(--muted); min-height: 34px; }
-.seg button[aria-checked="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.2); font-weight: 700; }
 
 /* trail */
 .trail-sec { min-width: 0; }
@@ -232,6 +227,8 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 .deck { position: relative; display: block; width: clamp(96px, 30vw, 124px); aspect-ratio: 1; margin-top: 4px; }
 .deck i { position: absolute; inset: 0; border-radius: 7%; background: url("img/back-story.webp") center / cover; box-shadow: 0 4px 10px rgba(0, 0, 0, .5); }
 .draw-final .deck i { background-image: url("img/back-final.webp"); }
+.draw-happy .deck i { background-image: url("img/back-happy.webp"); }
+.draw-sad .deck i { background-image: url("img/back-sad.webp"); }
 .deck i:nth-child(1) { transform: rotate(-8deg) translate(-5%, 3%); filter: brightness(.55); }
 .deck i:nth-child(2) { transform: rotate(5deg) translate(4%, 2%); filter: brightness(.75); }
 .deck-top { transition: transform .3s cubic-bezier(.2, .8, .3, 1.3), box-shadow .3s; }
@@ -242,14 +239,27 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 /* карта в полёте из колоды на стол */
 .flyer { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; border-radius: var(--radius); background: center / cover; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); transform-origin: 0 0; will-change: transform; }
 
-@media (min-width: 900px) {
-  .draw { flex-direction: row; justify-content: flex-start; gap: 22px; padding: 16px 22px; }
-  .draw-text { align-items: flex-start; }
-  .deck { width: 104px; }
-}
-.seg { background: var(--surface); border-color: var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.seg button { color: var(--muted); }
-.seg button[aria-checked="true"] { background: linear-gradient(180deg, rgba(255, 217, 142, .28), rgba(233, 182, 92, .18)); color: var(--gold-2); box-shadow: inset 0 0 0 1px var(--line); }
+/* «Карточка» — крупная колода на всю ширину */
+.draw-story { flex-direction: row; gap: 22px; padding: 18px 16px; }
+.draw-story .deck { width: clamp(118px, 36vw, 150px); }
+.draw-story .draw-text { align-items: flex-start; }
+.draw-story .draw-label { font-size: 34px; }
+
+/* Финал — три колоды в ряд */
+.finals { border: 1px solid var(--line); border-radius: 18px; padding: 10px 10px 12px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }
+.finals-h { margin: 0 0 8px; text-align: center; font: 700 26px/1.1 var(--serif); color: #c9f0d4; text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+  display: flex; align-items: center; gap: 12px; }
+.finals-h::before, .finals-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 240, 212, .5), transparent); }
+.finals-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.draw-final { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 10px 2px 8px; gap: 8px; border-radius: 14px; }
+.draw-final:hover { background: rgba(255, 217, 142, .07); border-color: rgba(255, 217, 142, .3); box-shadow: none; }
+.draw-final .deck { width: clamp(72px, 22vw, 96px); }
+.draw-final .draw-label { font-size: clamp(17px, 4.8vw, 21px); }
+.draw-final .draw-meta { font-size: 11.5px; }
+.draw-happy { color: #ffe39a; }
+.draw-sad { color: #c4c8ff; }
+
 
 /* «Ваша сказка» — полупрозрачная панель */
 .trail-sec {
@@ -274,7 +284,3 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 .rules li::marker { color: var(--gold-2); font-weight: 700; }
 .toast { background: var(--parch-1); color: var(--on-gold); box-shadow: var(--shadow); }
 
-/* переключатель финала — на всю ширину под обеими кнопками */
-.final-group { display: contents; }
-.seg { grid-column: 1 / -1; }
-@media (min-width: 900px) { .final-group { display: grid; } .seg { grid-column: auto; } }
