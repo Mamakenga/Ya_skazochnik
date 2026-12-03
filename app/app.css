@@ -183,13 +183,13 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 
 
 /* ================= Сказочное оформление ================= */
-.brand { font-size: 34px; display: inline-flex; align-items: center; gap: .18em; }
+.brand { font-size: clamp(22px, 7.4vw, 34px); display: inline-flex; align-items: center; gap: .12em; white-space: nowrap; min-width: 0; }
 .brand-text {
   background: linear-gradient(180deg, #fff1c9 10%, var(--gold) 70%, #b9822e);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 1px 2px rgba(12, 8, 26, .95)) drop-shadow(0 0 10px rgba(255, 196, 92, .4));
 }
-.lamp { width: auto; height: 2em; flex: none; margin: -.45em 0 -.4em .08em; mix-blend-mode: screen; }
+.lamp { width: auto; height: 1.9em; flex: none; margin: -.45em .06em -.4em 0; mix-blend-mode: screen; }
 .icon-btn { background: var(--surface); border-color: var(--line); color: var(--gold-2); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .icon-btn[aria-pressed="true"] { box-shadow: var(--glow); }
 
@@ -235,6 +235,18 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 .draw:hover .deck-top, .draw:focus-visible .deck-top { transform: translateY(-12%) rotate(-3deg); box-shadow: 0 14px 22px rgba(0, 0, 0, .5), 0 0 18px rgba(255, 200, 110, .45); }
 .draw:active .deck-top { transform: translateY(-4%) scale(.97); }
 .draw.is-drawing .deck-top { visibility: hidden; }
+/* сколько карт осталось — золотая медалька в углу колоды */
+.deck-count {
+  position: absolute; right: -9%; bottom: -7%; z-index: 2; min-width: 2.1em; height: 2.1em; padding: 0 .35em;
+  display: grid; place-items: center; border-radius: 1.05em;
+  font: 700 13px/1 var(--sans); color: #3a2410;
+  background: radial-gradient(circle at 35% 30%, #fff1c9, #e9b65c 60%, #b9822e);
+  border: 1.5px solid rgba(255, 241, 201, .9); box-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+}
+.draw-final .deck-count { font-size: 11px; }
+.draw-happy .deck-count { background: radial-gradient(circle at 35% 30%, #fffbe0, #ffd86b 60%, #d99b2a); }
+.draw-sad .deck-count { background: radial-gradient(circle at 35% 30%, #eef0ff, #a9b0f0 60%, #6c74c4); color: #1e2152; border-color: rgba(238, 240, 255, .9); }
+.draw-any .deck-count { background: radial-gradient(circle at 35% 30%, #f1fff4, #a6e3b9 60%, #5ea57a); color: #173826; border-color: rgba(241, 255, 244, .9); }
 
 /* карта в полёте из колоды на стол */
 .flyer { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; border-radius: var(--radius); background: center / cover; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); transform-origin: 0 0; will-change: transform; }

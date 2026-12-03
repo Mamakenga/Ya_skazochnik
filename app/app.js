@@ -126,6 +126,14 @@
     return many;
   }
   function renderMeta() {
+    const n = { story: state.deck.story.length, happy: state.deck.happy.length, sad: state.deck.sad.length };
+    n.any = n.happy + n.sad;
+    for (const [k, v] of Object.entries(n)) {
+      const b = $(`count-${k}`); if (!b) continue;
+      b.textContent = v;
+      b.title = `Осталось в колоде: ${v}`;
+      b.setAttribute('aria-label', `осталось ${v}`);
+    }
     el.voice.setAttribute('aria-pressed', String(state.voice));
   }
 
