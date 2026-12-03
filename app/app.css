@@ -189,7 +189,7 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 1px 2px rgba(12, 8, 26, .95)) drop-shadow(0 0 10px rgba(255, 196, 92, .4));
 }
-.lamp { width: .6em; height: .9em; flex: none; margin-top: -.12em; filter: drop-shadow(0 1px 2px rgba(12, 8, 26, .95)) drop-shadow(0 0 6px rgba(255, 200, 110, .6)); }
+.lamp { width: auto; height: 2em; flex: none; margin: -.45em 0 -.4em .08em; mix-blend-mode: screen; }
 .icon-btn { background: var(--surface); border-color: var(--line); color: var(--gold-2); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .icon-btn[aria-pressed="true"] { box-shadow: var(--glow); }
 
@@ -240,9 +240,9 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 .flyer { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; border-radius: var(--radius); background: center / cover; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); transform-origin: 0 0; will-change: transform; }
 
 /* «Карточка» — крупная колода на всю ширину */
-.draw-story { flex-direction: row; gap: 22px; padding: 18px 16px; }
-.draw-story .deck { width: clamp(118px, 36vw, 150px); }
-.draw-story .draw-text { align-items: flex-start; }
+.draw-story { flex-direction: column; gap: 12px; padding: 18px 16px 14px; }
+.draw-story .deck { width: clamp(130px, 42vw, 168px); }
+.draw-story .draw-text { align-items: center; }
 .draw-story .draw-label { font-size: 34px; }
 
 /* Финал — три колоды в ряд */

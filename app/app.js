@@ -16,7 +16,7 @@
   const el = {
     card: $('card'), img: $('card-img'), caption: $('card-caption'), placeholder: $('placeholder'),
     tools: $('card-tools'), say: $('btn-say'), share: $('btn-share'),
-    story: $('btn-story'), final: $('btn-final'), metaStory: $('meta-story'),
+    story: $('btn-story'), final: $('btn-final'),
     trail: $('trail'), trailEmpty: $('trail-empty'), trailCount: $('trail-count'), newBtn: $('btn-new'),
     voice: $('btn-voice'), help: $('btn-help'), sheet: $('sheet'), backdrop: $('sheet-backdrop'), sheetClose: $('sheet-close'),
     toast: $('toast'), stage: $('stage'),
@@ -126,12 +126,6 @@
     return many;
   }
   function renderMeta() {
-    const s = state.deck.story.length;
-    el.metaStory.textContent = `в колоде ${s} ${plural(s, 'карточка', 'карточки', 'карточек')}`;
-    const h = state.deck.happy.length, sd = state.deck.sad.length;
-    $('meta-any').textContent = `в колоде ${h + sd}`;
-    $('meta-happy').textContent = `в колоде ${h}`;
-    $('meta-sad').textContent = `в колоде ${sd}`;
     el.voice.setAttribute('aria-pressed', String(state.voice));
   }
 
