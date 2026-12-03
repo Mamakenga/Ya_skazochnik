@@ -296,3 +296,27 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 .rules li::marker { color: var(--gold-2); font-weight: 700; }
 .toast { background: var(--parch-1); color: var(--on-gold); box-shadow: var(--shadow); }
 
+
+/* ================= Телефон: всё на одном экране ================= */
+@media (max-width: 899px) {
+  .top { padding: 10px 14px 4px; }
+  .main { gap: 10px; padding: 4px 12px 20px; }
+  /* карточка подстраивается под высоту экрана: под ней должны поместиться кнопка озвучки и колоды */
+  .card-wrap { width: min(100%, calc(100dvh - 300px)); min-width: 200px; }
+  .card-tools { margin-top: 8px; }
+  .chip { min-height: 34px; padding: 4px 14px; font-size: 14px; }
+
+  .controls { grid-template-columns: minmax(96px, .8fr) minmax(0, 2.2fr); gap: 8px; align-items: stretch; }
+  .draw-story { padding: 10px 4px 8px; gap: 6px; border-radius: 14px; justify-content: center; }
+  .draw-story .deck { width: clamp(64px, 20vw, 84px); }
+  .draw-story .draw-label { font-size: clamp(16px, 4.6vw, 19px); line-height: 1.05; text-align: center; white-space: normal; }
+  .finals { padding: 6px 4px 6px; border-radius: 14px; }
+  .finals-h { font-size: 17px; margin: 0 0 4px; gap: 8px; }
+  .finals-row { gap: 2px; }
+  .draw-final { padding: 6px 0 4px; gap: 5px; }
+  .draw-final .deck { width: clamp(44px, 14vw, 60px); }
+  .draw-final .draw-label { font-size: clamp(12px, 3.5vw, 14px); }
+  .deck-count { font-size: 11px; }
+  .draw-final .deck-count { font-size: 9.5px; }
+  .draw:hover .deck-top, .draw:focus-visible .deck-top { transform: translateY(-8%) rotate(-3deg); }
+}

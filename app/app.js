@@ -15,7 +15,7 @@
   const $ = id => document.getElementById(id);
   const el = {
     card: $('card'), img: $('card-img'), caption: $('card-caption'), placeholder: $('placeholder'),
-    tools: $('card-tools'), say: $('btn-say'), share: $('btn-share'),
+    tools: $('card-tools'), say: $('btn-say'),
     story: $('btn-story'), final: $('btn-final'),
     trail: $('trail'), trailEmpty: $('trail-empty'), trailCount: $('trail-count'), newBtn: $('btn-new'),
     voice: $('btn-voice'), help: $('btn-help'), sheet: $('sheet'), backdrop: $('sheet-backdrop'), sheetClose: $('sheet-close'),
@@ -116,7 +116,12 @@
     el.trailCount.textContent = n ? `· ${n}` : '';
     el.newBtn.disabled = n === 0;
     const cur = el.trail.querySelector('[aria-current="true"]');
-    if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    // листаем только саму ленту по горизонтали — экран остаётся на месте
+    if (cur) {
+      const t = el.trail, tr = t.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+      if (cr.left < tr.left) t.scrollBy({ left: cr.left - tr.left - 8, behavior: 'smooth' });
+      else if (cr.right > tr.right) t.scrollBy({ left: cr.right - tr.right + 8, behavior: 'smooth' });
+    }
     renderMeta();
   }
 
@@ -248,17 +253,6 @@
   player.addEventListener('error', () => { if (state.current) speakFallback(describe(byId.get(state.current)).speech); });
 
   /* ---------- поделиться ---------- */
-  async function share() {
-    const c = byId.get(state.current); if (!c) return;
-    const text = describe(c).alt;
-    try {
-      const blob = await (await fetch(src(c))).blob();
-      const file = new File([blob], `igroskaz-${c.id}.webp`, { type: blob.type });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Игросказ', text });
-      else await navigator.share({ title: 'Игросказ', text: `${text}\n${location.origin}${location.pathname}` });
-    } catch (e) { if (e?.name !== 'AbortError') toast('Не получилось поделиться'); }
-  }
-  if (navigator.share) el.share.hidden = false;
 
   /* ---------- шторка «Как играть» ---------- */
   let lastFocus = null;
@@ -328,7 +322,6 @@
   document.querySelectorAll('.draw-final').forEach(b => b.addEventListener('click', () => draw('final', b.dataset.mood)));
   el.newBtn.addEventListener('click', newStory);
   el.say.addEventListener('click', speak);
-  el.share.addEventListener('click', share);
   el.voice.addEventListener('click', () => {
     state.voice = !state.voice; save(); renderMeta();
     toast(state.voice ? 'Карточки будут читаться вслух' : 'Озвучка выключена');
