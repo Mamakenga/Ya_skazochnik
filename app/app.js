@@ -140,16 +140,51 @@
   }
 
   /* ---------- действия ---------- */
+  let flying = false;
   function draw(kind) {
+    if (flying) return;
     const k = kind === 'story' ? 'story' : finalKey();
     const { id, reshuffled } = take(k);
     state.trail.push(id);
-    show(id, true);
     save();
     haptic();
-    if (reshuffled) toast(kind === 'story' ? 'Все карточки сыграли — колода перемешана заново' : 'Финалы перемешаны заново');
-    if (state.voice) speak();
-    preloadNext();
+    flyCard(kind).then(() => {
+      show(id, true);
+      if (reshuffled) toast(kind === 'story' ? 'Все карточки сыграли — колода перемешана заново' : 'Финалы перемешаны заново');
+      if (state.voice) speak();
+      preloadNext();
+    });
+  }
+
+  // Верхняя карта колоды рубашкой вверх летит на стол и переворачивается (дальше её «довернёт» анимация flip)
+  function flyCard(kind) {
+    const btn = kind === 'story' ? el.story : el.final;
+    const top = btn.querySelector('.deck-top');
+    const wrap = $('card-wrap');
+    if (!top || !wrap || !top.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    const a = top.getBoundingClientRect(), b = wrap.getBoundingClientRect();
+    if (b.bottom < 40 || b.top > innerHeight - 40) return Promise.resolve(); // стол не виден — без полёта
+    const f = document.createElement('div');
+    f.className = 'flyer';
+    f.style.backgroundImage = `url("img/back-${kind === 'story' ? 'story' : 'final'}.webp")`;
+    f.style.width = b.width + 'px'; f.style.height = b.height + 'px';
+    document.body.appendChild(f);
+    btn.classList.add('is-drawing');
+    flying = true;
+    const s0 = a.width / b.width, w = b.width / 2;
+    const at = (x, y, sc, extra = '') => `perspective(1400px) translate(${x}px, ${y}px) scale(${sc}) ${extra}`;
+    const midY = Math.min(a.top, b.top + b.height * .2) - 30;
+    return f.animate([
+      { transform: at(a.left, a.top, s0, 'rotate(-3deg)') },
+      { transform: at((a.left + b.left) / 2, midY, (s0 + 1) / 2, 'rotate(7deg)'), offset: .5 },
+      { transform: at(b.left, b.top, 1, 'rotate(0deg)') }
+    ], { duration: 520, easing: 'cubic-bezier(.3, .7, .3, 1)' }).finished
+      .then(() => f.animate([
+        { transform: at(b.left, b.top, 1, `translateX(${w}px) rotateY(0deg) translateX(-${w}px)`) },
+        { transform: at(b.left, b.top, 1, `translateX(${w}px) rotateY(90deg) translateX(-${w}px)`) }
+      ], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished)
+      .catch(() => {})
+      .finally(() => { f.remove(); btn.classList.remove('is-drawing'); flying = false; });
   }
 
   function newStory() {

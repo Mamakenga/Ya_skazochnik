@@ -1,9 +1,9 @@
 // Офлайн-режим: оболочка приложения кешируется при установке,
 // картинки карточек и шрифты — по мере просмотра (а потом в фоне догружаются все).
-const VERSION = 'v7';
+const VERSION = 'v8';
 const SHELL = `shell-${VERSION}`;
 const MEDIA = 'media-v1';
-const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'cards.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'favicon.ico', 'icons/favicon-32.png'];
+const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'cards.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'favicon.ico', 'icons/favicon-32.png', 'img/back-story.webp', 'img/back-final.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));

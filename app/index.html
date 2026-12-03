@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=8">
 </head>
 <body>
 <a class="skip" href="#stage">К карточке</a>
@@ -58,13 +58,13 @@
 
   <section class="controls" aria-label="Колоды">
     <button class="draw draw-story" id="btn-story" type="button">
-      <span class="draw-label">Карточка</span>
-      <span class="draw-meta" id="meta-story"></span>
+      <span class="deck" aria-hidden="true"><i></i><i></i><i class="deck-top"></i></span>
+      <span class="draw-text"><span class="draw-label">Карточка</span><span class="draw-meta" id="meta-story"></span></span>
     </button>
     <div class="final-group">
       <button class="draw draw-final" id="btn-final" type="button">
-        <span class="draw-label">Финал</span>
-        <span class="draw-meta" id="meta-final"></span>
+        <span class="deck" aria-hidden="true"><i></i><i></i><i class="deck-top"></i></span>
+        <span class="draw-text"><span class="draw-label">Финал</span><span class="draw-meta" id="meta-final"></span></span>
       </button>
       <div class="seg" role="radiogroup" aria-label="Какой финал">
         <button role="radio" data-mood="any" aria-checked="true">Любой</button>
@@ -109,7 +109,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="cards.js?v=7" defer></script>
-<script src="app.js?v=7" defer></script>
+<script src="cards.js?v=8" defer></script>
+<script src="app.js?v=8" defer></script>
 </body>
 </html>
