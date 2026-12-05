@@ -15,7 +15,8 @@
   const $ = id => document.getElementById(id);
   const el = {
     card: $('card'), img: $('card-img'), caption: $('card-caption'), placeholder: $('placeholder'),
-    tools: $('card-tools'), say: $('btn-say'),
+    tools: $('card-tools'), say: $('btn-say'), again: $('btn-again'), catBtn: $('btn-cat'),
+    catSheet: $('cat-sheet'), catList: $('cat-list'), catClose: $('cat-close'),
     story: $('btn-story'), final: $('btn-final'),
     trail: $('trail'), trailEmpty: $('trail-empty'), trailCount: $('trail-count'), newBtn: $('btn-new'),
     voice: $('btn-voice'), help: $('btn-help'), sheet: $('sheet'), backdrop: $('sheet-backdrop'), sheetClose: $('sheet-close'),
@@ -33,6 +34,7 @@
     current: byId.has(saved.current) ? saved.current : null,
     mood: ['any', 'happy', 'sad'].includes(saved.mood) ? saved.mood : 'any',
     voice: !!saved.voice,
+    last: saved.last || null, // откуда вытянута последняя карточка — для кнопки «Другую»
   };
   // выбросить из колод несуществующие id (если набор карточек обновился)
   for (const k of Object.keys(ALL)) state.deck[k] = state.deck[k].filter(id => ALL[k].includes(id));
@@ -63,6 +65,32 @@
     if (!state.deck[k].length) { refill(k); reshuffled = true; }
     return { id: state.deck[k].pop(), reshuffled };
   }
+  // Категории карточек истории (поле c в cards.js)
+  const CATS = [
+    ['who', 'Персонаж', 'кто действует'],
+    ['place', 'Место', 'где происходит, куда ведёт путь'],
+    ['thing', 'Предмет', 'что попадает в руки'],
+    ['event', 'Событие', 'что случается или что герой делает'],
+    ['trait', 'Черта или состояние', 'какой герой и что переживает'],
+    ['power', 'Способность', 'что герой умеет'],
+    ['when', 'Обстоятельство', 'в какой ситуации оказался'],
+  ].filter(([k]) => ALL.story.some(id => byId.get(id).c === k));
+  const catName = k => (CATS.find(c => c[0] === k) || [, ''])[1];
+  const ofCat = (id, cat) => byId.get(id).c === cat;
+  // случайная карточка нужной категории из колоды; закончились — возвращаем в колоду карточки этой категории
+  function takeCat(cat) {
+    const d = state.deck.story;
+    const idx = () => d.flatMap((id, i) => ofCat(id, cat) ? [i] : []);
+    let found = idx(), reshuffled = false;
+    if (!found.length) {
+      const inStory = new Set(state.trail);
+      let pool = ALL.story.filter(id => ofCat(id, cat) && !inStory.has(id));
+      if (!pool.length) pool = ALL.story.filter(id => ofCat(id, cat));
+      pool.forEach(id => d.splice(rnd(d.length + 1), 0, id));
+      found = idx(); reshuffled = true;
+    }
+    return { id: d.splice(found[rnd(found.length)], 1)[0], reshuffled };
+  }
   function finalKey(mood) {
     if (mood === 'happy' || mood === 'sad') return mood;
     const h = state.deck.happy.length || ALL.happy.length;
@@ -91,6 +119,7 @@
     el.placeholder.hidden = true;
     el.card.hidden = false;
     el.tools.hidden = false;
+    el.again.hidden = id !== state.trail.at(-1); // «Другую» — только для последней вытянутой
     el.img.src = src(c);
     el.img.alt = d.alt;
     el.caption.textContent = d.alt;
@@ -161,19 +190,55 @@
 
   /* ---------- действия ---------- */
   let flying = false;
-  function draw(kind, mood = 'any') {
+  function draw(kind, mood = 'any', cat = null) {
     if (flying) return;
     const k = kind === 'story' ? 'story' : finalKey(mood);
-    const { id, reshuffled } = take(k);
+    const { id, reshuffled } = cat ? takeCat(cat) : take(k);
     state.trail.push(id);
+    state.last = { kind, mood, cat };
     save();
     haptic();
     flyCard(kind, mood).then(() => {
       show(id, true);
-      if (reshuffled) toast(kind === 'story' ? 'Все карточки сыграли — колода перемешана заново' : 'Финалы перемешаны заново');
+      save();
+      if (reshuffled) toast(cat ? `Карточки «${catName(cat)}» закончились — перемешали их заново`
+        : kind === 'story' ? 'Все карточки сыграли — колода перемешана заново' : 'Финалы перемешаны заново');
       if (state.voice) speak();
       preloadNext();
     });
+  }
+
+  // «Другую»: последняя карточка уходит обратно в колоду (не наверх), вместо неё — новая из того же места
+  function again() {
+    if (flying || !state.trail.length || state.current !== state.trail.at(-1)) return;
+    const old = state.current, c = byId.get(old);
+    const last = state.last?.kind === c.kind ? state.last : { kind: c.kind, mood: 'any', cat: null };
+    // сначала тянем новую (старая ещё в сказке — refill её не возьмёт), потом возвращаем старую
+    const { id } = last.cat ? takeCat(last.cat) : take(last.kind === 'story' ? 'story' : finalKey(last.mood));
+    state.trail.pop();
+    const d = state.deck[c.kind === 'story' ? 'story' : c.happy ? 'happy' : 'sad'];
+    d.splice(rnd(d.length || 1), 0, old); // любое место, кроме верха
+    state.trail.push(id);
+    save();
+    haptic();
+    flyCard(last.kind, last.mood).then(() => { show(id, true); save(); if (state.voice) speak(); preloadNext(); });
+  }
+
+  /* ---------- выбор категории ---------- */
+  function renderCats() {
+    el.catList.textContent = '';
+    for (const [k, name, hint] of CATS) {
+      const left = state.deck.story.filter(id => ofCat(id, k)).length;
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cat-item';
+      b.innerHTML = `<b></b><span></span><em title="Осталось в колоде"></em>`;
+      b.querySelector('b').textContent = name;
+      b.querySelector('span').textContent = hint;
+      b.querySelector('em').textContent = left;
+      b.addEventListener('click', () => { closeSheet(); draw('story', 'any', k); });
+      li.appendChild(b); el.catList.appendChild(li);
+    }
   }
 
   // Верхняя карта колоды рубашкой вверх летит на стол и переворачивается (дальше её «довернёт» анимация flip)
@@ -255,21 +320,25 @@
   /* ---------- поделиться ---------- */
 
   /* ---------- шторка «Как играть» ---------- */
-  let lastFocus = null;
-  function openSheet() {
+  let lastFocus = null, openSh = null;
+  function openSheet(sh = el.sheet) {
+    if (openSh) closeSheet();
+    if (sh === el.catSheet) renderCats();
     lastFocus = document.activeElement;
-    el.sheet.hidden = false; el.backdrop.hidden = false;
+    openSh = sh;
+    sh.hidden = false; el.backdrop.hidden = false;
     // фокус на заголовок (не на кнопку внизу — иначе шторка открывается прокрученной)
-    el.sheet.scrollTop = 0;
-    $('sheet-h').focus({ preventScroll: true });
+    sh.scrollTop = 0;
+    sh.querySelector('h2').focus({ preventScroll: true });
     tg?.BackButton?.show();
   }
   function closeSheet() {
-    if (el.sheet.hidden) return;
-    el.sheet.hidden = true; el.backdrop.hidden = true;
+    const sh = openSh; if (!sh) return;
+    openSh = null;
+    sh.hidden = true; el.backdrop.hidden = true;
     tg?.BackButton?.hide();
-    lastFocus?.focus?.();
-    try { localStorage.setItem(KEY + ':seen', '1'); } catch {}
+    lastFocus?.focus?.({ preventScroll: true });
+    if (sh === el.sheet) try { localStorage.setItem(KEY + ':seen', '1'); } catch {}
   }
 
   /* ---------- тост ---------- */
@@ -309,7 +378,7 @@
       applyTheme();
       tg.onEvent('themeChanged', applyTheme);
       tg.BackButton.onClick(closeSheet);
-      if (!el.sheet.hidden) tg.BackButton.show();
+      if (openSh) tg.BackButton.show();
       try { tg.disableVerticalSwipes?.(); } catch {}
       tg.expand();
       tg.ready();
@@ -327,12 +396,15 @@
     toast(state.voice ? 'Карточки будут читаться вслух' : 'Озвучка выключена');
     if (state.voice) speak(); else synth?.cancel();
   });
-  el.help.addEventListener('click', openSheet);
+  el.help.addEventListener('click', () => openSheet());
+  el.again.addEventListener('click', again);
+  el.catBtn.addEventListener('click', () => openSheet(el.catSheet));
+  el.catClose.addEventListener('click', closeSheet);
   el.sheetClose.addEventListener('click', closeSheet);
   el.backdrop.addEventListener('click', closeSheet);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') return closeSheet();
-    if (!el.sheet.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (openSh || e.ctrlKey || e.metaKey || e.altKey) return;
     const onButton = e.target.closest?.('button, a, input');
     if (e.code === 'Space' && !onButton) { e.preventDefault(); draw('story'); }
     else if (e.code === 'KeyF') { e.preventDefault(); draw('final'); }

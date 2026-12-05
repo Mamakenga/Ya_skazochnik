@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 </head>
 <body>
 <a class="skip" href="#stage">К карточке</a>
@@ -49,14 +49,21 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7"/></svg>
         Прочитать вслух
       </button>
+      <button class="chip" id="btn-again" type="button" title="Вернуть карточку в колоду и вытянуть другую">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-line"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.2h-4.2"/></svg>
+        Другую
+      </button>
     </div>
   </section>
 
   <section class="controls" aria-label="Колоды">
-    <button class="draw draw-story" id="btn-story" type="button">
-      <span class="deck"><i aria-hidden="true"></i><i aria-hidden="true"></i><i class="deck-top" aria-hidden="true"></i><b class="deck-count" id="count-story"></b></span>
-      <span class="draw-text"><span class="draw-label">Тяни карту</span></span>
-    </button>
+    <div class="story-col">
+      <button class="draw draw-story" id="btn-story" type="button">
+        <span class="deck"><i aria-hidden="true"></i><i aria-hidden="true"></i><i class="deck-top" aria-hidden="true"></i><b class="deck-count" id="count-story"></b></span>
+        <span class="draw-text"><span class="draw-label">Тяни карту</span></span>
+      </button>
+      <button class="cat-btn" id="btn-cat" type="button" aria-haspopup="dialog">Выбрать категорию<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    </div>
     <div class="finals" role="group" aria-labelledby="finals-h">
       <h2 class="finals-h" id="finals-h">Финал</h2>
       <div class="finals-row">
@@ -94,8 +101,8 @@
   <h2 id="sheet-h" tabindex="-1">Как играть</h2>
   <p class="rules-lead">Здесь вы придумываете сказку с помощью карточек. Карточки дают идею для сюжета, а всё остальное — ваше творчество.</p>
   <ol class="rules">
-    <li><b>Начните с карточки.</b> Нажмите «Карточка» — на ней может оказаться герой, место, волшебный предмет или событие. С него и начинается сказка.</li>
-    <li><b>Открывайте новую карточку в любой момент:</b> когда понадобится подсказка или просто ради необычного поворота сюжета.</li>
+    <li><b>Начните с карточки.</b> Нажмите «Тяни карту» — на ней может оказаться герой, место, волшебный предмет или событие. С него и начинается сказка.</li>
+    <li><b>Открывайте новую карточку в любой момент:</b> когда понадобится подсказка или просто ради необычного поворота сюжета. Нужен кто-то или что-то конкретное — нажмите «Выбрать категорию» под колодой: персонаж, место, предмет, событие и другие. Карточка не подошла — «Другую» под ней вернёт её в колоду.</li>
     <li><b>Пора заканчивать?</b> Когда решите, что сказке уже пора подходить к концу, нажмите «Финал». А потом постарайтесь привести сказку к той концовке, которая выпала. Под кнопкой можно выбрать, какой будет финал: счастливый, грустный или любой.</li>
     <li><b>Играйте вместе.</b> Тяните карточки по очереди и продолжайте историю друг за другом — каждый добавляет свой кусочек.</li>
   </ol>
@@ -109,9 +116,17 @@
   <button class="btn-primary" id="sheet-close" type="button">Понятно</button>
 </section>
 
+<section class="sheet cat-sheet" id="cat-sheet" role="dialog" aria-modal="true" aria-labelledby="cat-h" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 id="cat-h" tabindex="-1">Что нужно сказке?</h2>
+  <p class="cat-lead">Выберите категорию — выпадет случайная карточка из неё.</p>
+  <ul class="cat-list" id="cat-list"></ul>
+  <button class="link-btn cat-close" id="cat-close" type="button">Отмена</button>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="cards.js?v=15" defer></script>
-<script src="app.js?v=15" defer></script>
+<script src="cards.js?v=16" defer></script>
+<script src="app.js?v=16" defer></script>
 </body>
 </html>

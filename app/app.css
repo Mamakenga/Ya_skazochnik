@@ -297,12 +297,39 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 .toast { background: var(--parch-1); color: var(--on-gold); box-shadow: var(--shadow); }
 
 
+/* Колода историй + «Выбрать категорию» под ней */
+.story-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.story-col .draw-story { flex: 1; }
+.cat-btn {
+  align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(255, 217, 142, .35);
+  background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: var(--gold-2); font-size: 15px; font-weight: 600; line-height: 1.15; text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .3); transition: border-color .2s, background .2s;
+}
+.cat-btn svg { width: 15px; height: 15px; flex: none; stroke-width: 2.6; }
+.cat-btn:hover { border-color: rgba(255, 217, 142, .75); background: color-mix(in srgb, #3a2b62 85%, transparent); }
+
+/* Шторка «Что нужно сказке?» */
+.cat-lead { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.cat-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.cat-item {
+  width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 1px;
+  text-align: left; padding: 9px 14px; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .04); transition: border-color .2s, background .2s;
+}
+.cat-item:hover, .cat-item:focus-visible { border-color: rgba(255, 217, 142, .65); background: rgba(255, 217, 142, .08); }
+.cat-item b { font: 700 19px/1.2 var(--serif); color: var(--gold-2); }
+.cat-item span { grid-column: 1; color: var(--muted); font-size: 14px; line-height: 1.3; }
+.cat-item em { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-size: 13px; color: var(--muted); }
+.cat-close { display: block; margin: 0 auto; }
+
 /* ================= Телефон: всё на одном экране ================= */
 @media (max-width: 899px) {
   .top { padding: 10px 14px 4px; }
   .main { gap: 10px; padding: 4px 12px 20px; }
   /* карточка подстраивается под высоту экрана: под ней должны поместиться кнопка озвучки и колоды */
-  .card-wrap { width: min(100%, calc(100dvh - 300px)); min-width: 200px; }
+  .card-wrap { width: min(100%, calc(100dvh - 330px)); min-width: 200px; }
   .card-tools { margin-top: 8px; }
   .chip { min-height: 34px; padding: 4px 14px; font-size: 14px; }
 
@@ -319,4 +346,10 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   .deck-count { font-size: 11px; }
   .draw-final .deck-count { font-size: 9.5px; }
   .draw:hover .deck-top, .draw:focus-visible .deck-top { transform: translateY(-8%) rotate(-3deg); }
+  .story-col { gap: 6px; }
+  .cat-btn { align-self: stretch; min-height: 0; padding: 5px 4px; border-radius: 12px; font-size: 12px; gap: 3px; }
+  .cat-btn svg { width: 12px; height: 12px; }
+  .cat-item { padding: 7px 12px; }
+  .cat-item b { font-size: 17px; }
+  .cat-item span { font-size: 13px; }
 }
