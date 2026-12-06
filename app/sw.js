@@ -1,8 +1,8 @@
 // Офлайн-режим: оболочка приложения кешируется при установке,
 // картинки карточек и шрифты — по мере просмотра (а потом в фоне догружаются все).
-const VERSION = 'v16';
+const VERSION = 'v17';
 const SHELL = `shell-${VERSION}`;
-const MEDIA = 'media-v1';
+const MEDIA = 'media-v2'; // новая колода (декабрь 2026): старые картинки и озвучку выбрасываем
 const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'cards.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'favicon.ico', 'icons/favicon-32.png', 'img/back-story.webp', 'img/back-final.webp', 'img/back-happy.webp', 'img/back-sad.webp', 'img/lamp.webp'];
 
 self.addEventListener('install', e => {
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('shell-') && k !== SHELL) await caches.delete(k);
+    for (const k of await caches.keys()) if ((k.startsWith('shell-') && k !== SHELL) || (k.startsWith('media-') && k !== MEDIA)) await caches.delete(k);
     await self.clients.claim();
   })());
 });

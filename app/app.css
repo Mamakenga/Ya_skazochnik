@@ -323,6 +323,10 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 .cat-item span { grid-column: 1; color: var(--muted); font-size: 14px; line-height: 1.3; }
 .cat-item em { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-size: 13px; color: var(--muted); }
 .cat-close { display: block; margin: 0 auto; }
+.cat-group { margin: 8px 0 0; font: 700 14px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  display: flex; align-items: center; gap: 10px; }
+.cat-group::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.cat-group:first-child { margin-top: 0; }
 
 /* ================= Телефон: всё на одном экране ================= */
 @media (max-width: 899px) {

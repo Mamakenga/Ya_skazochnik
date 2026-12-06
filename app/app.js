@@ -74,6 +74,11 @@
     ['trait', 'Черта или состояние', 'какой герой и что переживает'],
     ['power', 'Способность', 'что герой умеет'],
     ['when', 'Обстоятельство', 'в какой ситуации оказался'],
+    ['goal', 'Цель', 'чего хочет герой', 2],
+    ['rule', 'Правило', 'условие или запрет', 2],
+    ['choice', 'Выбор', 'как поступит герой', 2],
+    ['clue', 'Подсказка', 'зацепка или загадка', 2],
+    ['price', 'Цена', 'чем придётся заплатить', 2],
   ].filter(([k]) => ALL.story.some(id => byId.get(id).c === k));
   const catName = k => (CATS.find(c => c[0] === k) || [, ''])[1];
   const ofCat = (id, cat) => byId.get(id).c === cat;
@@ -110,6 +115,7 @@
   }
   // ?v= — отпечаток картинки: после замены картинки адрес меняется, и у всех скачивается новая
   const src = c => `img/${c.kind}/${c.id}.webp${c.v ? `?v=${c.v}` : ''}`;
+  const audioSrc = c => `audio/${c.kind}/${c.id}.mp3${c.a ? `?v=${c.a}` : ''}`;
 
   /* ---------- отрисовка ---------- */
   function show(id, animate) {
@@ -227,7 +233,15 @@
   /* ---------- выбор категории ---------- */
   function renderCats() {
     el.catList.textContent = '';
-    for (const [k, name, hint] of CATS) {
+    let group = 0;
+    for (const [k, name, hint, g = 1] of CATS) {
+      if (g !== group) {
+        group = g;
+        const h = document.createElement('li');
+        h.className = 'cat-group'; h.setAttribute('role', 'presentation');
+        h.textContent = g === 1 ? 'Из чего сказка' : 'Сюжетный ход';
+        el.catList.appendChild(h);
+      }
       const left = state.deck.story.filter(id => ofCat(id, k)).length;
       const li = document.createElement('li');
       const b = document.createElement('button');
@@ -308,7 +322,7 @@
     if (!state.current) return;
     const c = byId.get(state.current);
     synth.cancel();
-    player.src = `audio/${c.kind}/${c.id}.mp3`;
+    player.src = audioSrc(c);
     player.currentTime = 0;
     player.play().catch(err => {
       // автоплей без нажатия может быть запрещён — это не ошибка файла
@@ -422,7 +436,7 @@
       // Если сеть не мобильная/не экономная — в фоне сохраняем всю колоду (~10 МБ) для игры без интернета
       const conn = navigator.connection;
       if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-      const urls = [...byId.values()].flatMap(c => [src(c), `audio/${c.kind}/${c.id}.mp3`]);
+      const urls = [...byId.values()].flatMap(c => [src(c), audioSrc(c)]);
       const go = () => reg.active?.postMessage({ type: 'precache', urls });
       'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 8000 }) : setTimeout(go, 5000);
     }).catch(() => {});
