@@ -74,14 +74,20 @@ for m in story:
         raise SystemExit(f"Неизвестная категория «{m['c']}» у карточки {m['id']} {m['title']}")
     words = [m['title']] + [w.strip() for w in m['sub'].split(',') if w.strip()]
     out['story'].append({'id': m['id'], 'w': words, 'c': m['c'], 'v': webp('story', m['id'], m['id']), 'a': audio_v('story', m['id'])})
+    # JPG для бота: Telegram берёт картинку по ссылке с сайта (img/tg/story/<id>.jpg)
+    tg = os.path.join(APP, 'img', 'tg', 'story'); os.makedirs(tg, exist_ok=True)
+    jpg = os.path.join(tg, m['id'] + '.jpg'); png = os.path.join(SRC, 'story', m['id'] + '.png')
+    if not os.path.exists(jpg) or os.path.getmtime(png) > os.path.getmtime(jpg):
+        Image.open(png).convert('RGB').resize((640, 640), Image.LANCZOS).save(jpg, "JPEG", quality=78, optimize=True, progressive=True)
+    seen.add(jpg)
 for i, m in enumerate(final, 1):
     cid = f'f{i:03d}'
     out['final'].append({'id': cid, 't': finals_text[i - 1], 'happy': i <= 27, 'v': webp('final', m['id'], cid), 'a': audio_v('final', cid)})
 
 # лишние WebP (карточки, которых больше нет в колоде) — удаляем
-d = os.path.join(APP, 'img', 'story')
-for f in os.listdir(d):
-    if os.path.join(d, f) not in seen: os.remove(os.path.join(d, f)); print('удалена картинка', f)
+for d in (os.path.join(APP, 'img', 'story'), os.path.join(APP, 'img', 'tg', 'story')):
+    for f in os.listdir(d):
+        if os.path.join(d, f) not in seen: os.remove(os.path.join(d, f)); print('удалена картинка', f)
 
 with open(os.path.join(APP, 'cards.js'), 'w', encoding='utf-8') as f:
     f.write('// Сгенерировано tools/build_cards.py — не править вручную\n')
