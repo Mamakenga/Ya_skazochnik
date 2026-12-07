@@ -3,7 +3,7 @@
 
 Карточки истории описаны в source/story.json: id, подпись (title — крупно, sub — строкой ниже),
 категория c. Картинка — source/story/<id>.png.
-Финалы — source/manifest.json + source/finals.txt.
+Финалы описаны в source/finals.json: id, текст t, happy (счастливый или грустный). Картинка — source/final/<id>.png.
 
 Замена картинок: положите новые PNG в папку «обновить» (в корне проекта).
 Сюжетные называйте как подпись на карточке («Подарок.png», «Река, ручей, озеро, пруд.png»;
@@ -15,18 +15,12 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'source')
 APP = os.path.join(ROOT, 'app')
-man = json.load(open(os.path.join(SRC, 'manifest.json'), encoding='utf-8'))
 
 def natural(s):
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', s)]
 
 story = json.load(open(os.path.join(SRC, 'story.json'), encoding='utf-8'))
-final = sorted([m for m in man if m['set'] == 'final'], key=lambda m: natural(m['title']))
-
-# Тексты финалов переписаны с картинок вручную, по порядку f001..f052.
-# 1–27 — счастливые концовки (оранжевый фон), 28–52 — грустные/поучительные (зелёный).
-finals_text = [l.strip() for l in open(os.path.join(SRC, 'finals.txt'), encoding='utf-8') if l.strip()]
-assert len(finals_text) == len(final), (len(finals_text), len(final))
+final = json.load(open(os.path.join(SRC, 'finals.json'), encoding='utf-8'))
 
 # --- замена картинок из папки «обновить» ---
 UPD = os.path.join(ROOT, 'обновить')
@@ -34,7 +28,8 @@ def norm(t):
     return unicodedata.normalize('NFC', re.sub(r'\.png$', '', t, flags=re.I)).strip().lower()
 by_title = {}
 for m in final:
-    by_title[norm(m['title'])] = ('final', m)
+    by_title[norm(m['id'][1:].lstrip('0'))] = ('final', m)  # «35.png» → f035
+    if m.get('file'): by_title[norm(m['file'])] = ('final', m)
 for m in story:
     for t in (m['title'], m['title'] + ', ' + m['sub'] if m['sub'] else None, m.get('file')):
         if t: by_title.setdefault(norm(t), ('story', m))
@@ -66,7 +61,15 @@ def webp(kind, src_name, cid):
 def audio_v(kind, cid):
     # отпечаток озвучки — после переозвучки адрес mp3 меняется (запустите сборку ещё раз после build_audio.py)
     p = os.path.join(APP, 'audio', kind, cid + '.mp3')
-    return hashlib.md5(open(p, 'rb').read()).hexdigest()[:6] if os.path.exists(p) else ''
+    return hashlib.md5(open(p, 'rb').read()).hexdigest()[:6] if os.path.exists(p) and os.path.getsize(p) > 1000 else ''
+
+def tg_jpg(kind, cid):
+    # JPG для бота: Telegram берёт картинку по ссылке с сайта (img/tg/<kind>/<id>.jpg)
+    tg = os.path.join(APP, 'img', 'tg', kind); os.makedirs(tg, exist_ok=True)
+    jpg = os.path.join(tg, cid + '.jpg'); png = os.path.join(SRC, kind, cid + '.png')
+    if not os.path.exists(jpg) or os.path.getmtime(png) > os.path.getmtime(jpg):
+        Image.open(png).convert('RGB').resize((640, 640), Image.LANCZOS).save(jpg, "JPEG", quality=78, optimize=True, progressive=True)
+    seen.add(jpg)
 
 CATS = {'who', 'place', 'thing', 'event', 'trait', 'power', 'when', 'goal', 'rule', 'choice', 'clue', 'price'}
 for m in story:
@@ -74,18 +77,13 @@ for m in story:
         raise SystemExit(f"Неизвестная категория «{m['c']}» у карточки {m['id']} {m['title']}")
     words = [m['title']] + [w.strip() for w in m['sub'].split(',') if w.strip()]
     out['story'].append({'id': m['id'], 'w': words, 'c': m['c'], 'v': webp('story', m['id'], m['id']), 'a': audio_v('story', m['id'])})
-    # JPG для бота: Telegram берёт картинку по ссылке с сайта (img/tg/story/<id>.jpg)
-    tg = os.path.join(APP, 'img', 'tg', 'story'); os.makedirs(tg, exist_ok=True)
-    jpg = os.path.join(tg, m['id'] + '.jpg'); png = os.path.join(SRC, 'story', m['id'] + '.png')
-    if not os.path.exists(jpg) or os.path.getmtime(png) > os.path.getmtime(jpg):
-        Image.open(png).convert('RGB').resize((640, 640), Image.LANCZOS).save(jpg, "JPEG", quality=78, optimize=True, progressive=True)
-    seen.add(jpg)
-for i, m in enumerate(final, 1):
-    cid = f'f{i:03d}'
-    out['final'].append({'id': cid, 't': finals_text[i - 1], 'happy': i <= 27, 'v': webp('final', m['id'], cid), 'a': audio_v('final', cid)})
+    tg_jpg('story', m['id'])
+for m in final:
+    out['final'].append({'id': m['id'], 't': m['t'], 'happy': m['happy'], 'v': webp('final', m['id'], m['id']), 'a': audio_v('final', m['id'])})
+    tg_jpg('final', m['id'])
 
 # лишние WebP (карточки, которых больше нет в колоде) — удаляем
-for d in (os.path.join(APP, 'img', 'story'), os.path.join(APP, 'img', 'tg', 'story')):
+for d in [os.path.join(APP, 'img', *k) for k in (('story',), ('final',), ('tg', 'story'), ('tg', 'final'))]:
     for f in os.listdir(d):
         if os.path.join(d, f) not in seen: os.remove(os.path.join(d, f)); print('удалена картинка', f)
 

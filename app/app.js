@@ -195,16 +195,24 @@
   }
 
   /* ---------- действия ---------- */
-  let flying = false;
+  // картинка новой карты должна быть загружена до переворота, иначе мелькает пустая/прежняя карта
+  function ready(id) {
+    const i = new Image(); i.src = src(byId.get(id));
+    const loaded = i.decode ? i.decode().catch(() => {}) : new Promise(r => { i.onload = i.onerror = r; });
+    return Promise.race([loaded, new Promise(r => setTimeout(r, 2500))]);
+  }
+  let flying = false, busy = false; // busy — карта ещё не открыта (летит или грузится картинка)
   function draw(kind, mood = 'any', cat = null) {
-    if (flying) return;
+    if (flying || busy) return;
+    busy = true;
     const k = kind === 'story' ? 'story' : finalKey(mood);
     const { id, reshuffled } = cat ? takeCat(cat) : take(k);
     state.trail.push(id);
     state.last = { kind, mood, cat };
     save();
     haptic();
-    flyCard(kind, mood).then(() => {
+    Promise.all([flyCard(kind, mood), ready(id)]).then(() => {
+      busy = false;
       show(id, true);
       save();
       if (reshuffled) toast(cat ? `Карточки «${catName(cat)}» закончились — перемешали их заново`
@@ -216,7 +224,8 @@
 
   // «Другую»: последняя карточка уходит обратно в колоду (не наверх), вместо неё — новая из того же места
   function again() {
-    if (flying || !state.trail.length || state.current !== state.trail.at(-1)) return;
+    if (flying || busy || !state.trail.length || state.current !== state.trail.at(-1)) return;
+    busy = true;
     const old = state.current, c = byId.get(old);
     const last = state.last?.kind === c.kind ? state.last : { kind: c.kind, mood: 'any', cat: null };
     // сначала тянем новую (старая ещё в сказке — refill её не возьмёт), потом возвращаем старую
@@ -227,7 +236,7 @@
     state.trail.push(id);
     save();
     haptic();
-    flyCard(last.kind, last.mood).then(() => { show(id, true); save(); if (state.voice) speak(); preloadNext(); });
+    Promise.all([flyCard(last.kind, last.mood), ready(id)]).then(() => { busy = false; show(id, true); save(); if (state.voice) speak(); preloadNext(); });
   }
 
   /* ---------- выбор категории ---------- */
@@ -272,20 +281,19 @@
     btn.classList.add('is-drawing');
     flying = true;
     const s0 = a.width / b.width, w = b.width / 2;
-    const at = (x, y, sc, extra = '') => `perspective(1400px) translate(${x}px, ${y}px) scale(${sc}) ${extra}`;
+    // одна непрерывная анимация: полёт по дуге и поворот ребром (у всех кадров одинаковый набор функций — без рывков)
+    const at = (x, y, sc, r, ry) => `perspective(1400px) translate(${x}px, ${y}px) scale(${sc}) rotate(${r}deg) translateX(${w}px) rotateY(${ry}deg) translateX(-${w}px)`;
     const midY = Math.min(a.top, b.top + b.height * .2) - 30;
+    f.style.transform = at(a.left, a.top, s0, -3, 0);
+    const fly = 'cubic-bezier(.3, .7, .3, 1)';
     const anim = f.animate([
-      { transform: at(a.left, a.top, s0, 'rotate(-3deg)') },
-      { transform: at((a.left + b.left) / 2, midY, (s0 + 1) / 2, 'rotate(7deg)'), offset: .5 },
-      { transform: at(b.left, b.top, 1, 'rotate(0deg)') }
-    ], { duration: 520, easing: 'cubic-bezier(.3, .7, .3, 1)' }).finished
-      .then(() => f.animate([
-        { transform: at(b.left, b.top, 1, `translateX(${w}px) rotateY(0deg) translateX(-${w}px)`) },
-        { transform: at(b.left, b.top, 1, `translateX(${w}px) rotateY(90deg) translateX(-${w}px)`) }
-      ], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished)
-      .catch(() => {});
+      { transform: at(a.left, a.top, s0, -3, 0), easing: fly },
+      { transform: at((a.left + b.left) / 2, midY, (s0 + 1) / 2, 7, 0), offset: .38, easing: fly },
+      { transform: at(b.left, b.top, 1, 0, 0), offset: .75, easing: 'ease-in' },
+      { transform: at(b.left, b.top, 1, 0, 90) }
+    ], { duration: 700, fill: 'forwards' }).finished.catch(() => {});
     // страховка: если анимация «застряла» (вкладка в фоне и т.п.) — не держим приложение дольше секунды
-    const guard = new Promise(r => setTimeout(r, 1000));
+    const guard = new Promise(r => setTimeout(r, 1200));
     return Promise.race([anim, guard]).finally(() => { f.remove(); btn.classList.remove('is-drawing'); flying = false; });
   }
 

@@ -24,16 +24,23 @@ async def one(sem, kind, cid, text):
     if os.path.exists(p) and os.path.getsize(p) > 1000:
         return 'skip'
     async with sem:
-        for attempt in range(3):
+        err = None
+        for attempt in range(5):
             try:
                 await edge_tts.Communicate(text, VOICE, rate=RATE, pitch=PITCH).save(p)
-                return 'ok'
+                if os.path.getsize(p) > 1000:
+                    await asyncio.sleep(1)  # пауза, чтобы сервис голоса не начал обрывать связь
+                    return 'ok'
+                err = 'пустой файл'
             except Exception as e:
-                err = e; await asyncio.sleep(2)
+                err = e
+            await asyncio.sleep(5 * (attempt + 1))
+        # не оставляем пустой файл: иначе сайт отдаст «немую» карточку, а следующий запуск его не заметит
+        if os.path.exists(p): os.remove(p)
     return f'FAIL {cid}: {err}'
 
 async def main():
-    sem = asyncio.Semaphore(3)
+    sem = asyncio.Semaphore(1)
     res = await asyncio.gather(*(one(sem, *j) for j in jobs))
     from collections import Counter
     print(Counter(r if not r.startswith('FAIL') else 'fail' for r in res))
