@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.mamakenga.skazochnik",
+    "sha256_cert_fingerprints": ["72:BB:60:2D:C4:74:29:C3:82:72:13:68:7C:EA:3B:3C:6E:87:AC:7E:29:35:45:89:D9:1C:E4:2A:FF:F2:F4:F4"]
+  }
+}]
