@@ -69,7 +69,10 @@ def tg_jpg(kind, cid):
     tg = os.path.join(APP, 'img', 'tg', kind); os.makedirs(tg, exist_ok=True)
     jpg = os.path.join(tg, cid + '.jpg'); png = os.path.join(SRC, kind, cid + '.png')
     if not os.path.exists(jpg) or os.path.getmtime(png) > os.path.getmtime(jpg):
-        Image.open(png).convert('RGB').resize((640, 640), Image.LANCZOS).save(jpg, "JPEG", quality=78, optimize=True, progressive=True)
+        # JPG не бывает прозрачным: уголки за скруглённой рамкой заливаем цветом фона сайта, а не белым/чёрным
+        im = Image.open(png).convert('RGBA')
+        bg = Image.new('RGBA', im.size, (36, 27, 61, 255))  # #241b3d
+        Image.alpha_composite(bg, im).convert('RGB').resize((640, 640), Image.LANCZOS).save(jpg, "JPEG", quality=78, optimize=True, progressive=True)
     seen.add(jpg)
 
 CATS = {'who', 'place', 'thing', 'event', 'trait', 'power', 'when', 'goal', 'rule', 'choice', 'clue', 'price'}
