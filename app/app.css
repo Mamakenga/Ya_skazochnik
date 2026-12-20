@@ -169,7 +169,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .trail .num { position: absolute; left: 4px; top: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; line-height: 1; padding: 3px 5px; border-radius: 6px; }
 .trail-empty { margin: 0; color: var(--muted); font-size: 15px; }
 
-.kbd-hint { display: none; text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+.kbd-hint { display: none; text-align: center; color: var(--muted); font-size: 13px; margin: 12px 0 0; }
 @media (hover: hover) and (pointer: fine) { .kbd-hint { display: block; } }
 kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
 
