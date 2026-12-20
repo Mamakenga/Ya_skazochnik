@@ -392,7 +392,7 @@
   const touch = matchMedia('(pointer: coarse)').matches; // на компьютере APK не нужен
   if (touch && !inTelegram && !standalone && !apple) $('get-apk').hidden = false;
   if (apple && !inTelegram && !standalone) $('get-ios').hidden = false;   // iPhone/iPad: как добавить на экран «Домой»
-  if (!touch && !inTelegram && !standalone) $('get-qr').hidden = false;   // компьютер: QR-код для телефона с Android
+  if (!touch && !inTelegram && !standalone) $('get-app').hidden = false;   // компьютер: кнопка с QR-кодами для телефона
 
   if (inTelegram) {
     document.documentElement.classList.add('in-telegram');
@@ -432,6 +432,33 @@
   el.catBtn.addEventListener('click', () => openSheet(el.catSheet));
   el.catClose.addEventListener('click', closeSheet);
   el.sheetClose.addEventListener('click', closeSheet);
+
+  /* ---------- окно «Установить приложение на телефон» (на компьютере) ---------- */
+  const installSheet = $('install-sheet'), siteUrl = 'https://mamakenga.github.io/Ya_skazochnik/';
+  const tabs = [$('tab-android'), $('tab-ios')];
+  function pickOs(tab) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    }
+    $('btn-send-link').hidden = tab !== tabs[1];
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pickOs(t));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const n = tabs[(i + 1) % 2]; pickOs(n); n.focus();
+    });
+  });
+  $('btn-install').addEventListener('click', () => openSheet(installSheet));
+  $('install-close').addEventListener('click', closeSheet);
+  $('btn-send-link').addEventListener('click', async () => {
+    // «Поделиться» системы (почта, мессенджеры), а если его нет — копируем ссылку
+    if (navigator.share) { try { await navigator.share({ title: 'Я — сказочник', url: siteUrl }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(siteUrl); toast('Ссылка скопирована — отправьте её себе в мессенджер'); }
+    catch { toast(siteUrl); }
+  });
   el.backdrop.addEventListener('click', closeSheet);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') return closeSheet();

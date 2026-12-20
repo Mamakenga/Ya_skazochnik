@@ -81,8 +81,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 @media (min-width: 900px) {
   .main { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); grid-template-rows: auto 1fr auto; align-items: start; gap: 22px 36px; padding-top: 18px; }
   .stage { grid-row: 1 / span 2; }
-  /* плашка с QR — под карточкой, в левой колонке; «Ваша сказка» тянется рядом с ней */
-  .get-qr { grid-column: 1; grid-row: 3; margin: 0; max-width: none; }
+  /* кнопка «Установить приложение» — под карточкой, в левой колонке; «Ваша сказка» тянется рядом с ней */
+  .get-app { grid-column: 1; grid-row: 3; margin: 0; }
   .trail-sec { grid-row: 2 / span 2; }
 }
 
@@ -121,20 +121,26 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .apk-btn { text-decoration: none; }
 .apk-note { display: block; max-width: 34em; margin: 8px auto 0; color: var(--muted); font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
 .get-ios { display: block; text-align: center; margin: 0 16px 22px; }
-.get-ios[hidden], .get-qr[hidden] { display: none; }
+.get-ios[hidden] { display: none; }
 .get-ios summary { list-style: none; cursor: pointer; }
 .get-ios summary::-webkit-details-marker { display: none; }
 .ios-steps { text-align: left; max-width: 30em; margin: 12px auto 0; padding: 12px 14px 12px 34px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
 .ios-steps li + li { margin-top: 6px; }
 .ios-steps svg { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: var(--gold-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.get-qr { display: flex; align-items: center; gap: 20px; max-width: min(900px, calc(100% - 32px)); margin: 0 auto 28px; padding: 14px 18px;
-  border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--glow); }
-.get-qr img { flex: none; width: 112px; height: 112px; border-radius: 10px; }
-.get-qr h2 { margin: 0 0 4px; font: 700 22px/1.2 var(--serif); color: var(--gold-2); }
-.get-qr p { margin: 0; font-size: 14px; color: var(--text); }
-.get-qr .qr-ios { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.get-app { text-align: center; margin: 0 16px 22px; }
+.get-app[hidden] { display: none; }
+.install-sheet h2 { margin-bottom: 12px; }
+.os-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(0, 0, 0, .2); }
+.os-tabs button { border: 0; border-radius: 999px; padding: 6px 18px; min-height: 36px; background: none; color: var(--muted); font-weight: 700; font-size: 15px; }
+.os-tabs button[aria-selected="true"] { background: var(--gold); color: var(--on-gold); }
+.os-pane { display: flex; align-items: center; gap: 18px; }
+.os-pane[hidden] { display: none; }
+.os-pane img { flex: none; width: 168px; height: 168px; border-radius: 12px; box-shadow: var(--glow); }
+.os-pane .rules { margin: 0; padding-left: 20px; font-size: 15px; }
+.os-pane .rules li + li { margin-top: 6px; }
+.install-actions { text-align: center; margin: 14px 0 16px; min-height: 8px; }
+@media (max-width: 520px) { .os-pane { flex-direction: column; } }
 
 /* controls */
 .controls { display: grid; gap: 14px; grid-template-columns: 1fr; }

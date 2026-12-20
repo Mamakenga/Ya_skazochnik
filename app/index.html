@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=27">
+<link rel="stylesheet" href="app.css?v=28">
 </head>
 <body>
 <a class="skip" href="#stage">К карточке</a>
@@ -92,14 +92,9 @@
     <p class="trail-empty" id="trail-empty">Здесь будут собираться вытянутые карточки — по ним удобно вспомнить сюжет.</p>
   </section>
 
-  <section class="get-qr" id="get-qr" aria-labelledby="qr-h" hidden>
-    <img src="img/qr-apk.svg" width="112" height="112" alt="QR-код для скачивания приложения на Android">
-    <div>
-      <h2 id="qr-h">📱 Установить приложение на телефон</h2>
-      <p><b>Android:</b> наведите камеру телефона на код — скачается файл установки «Я — сказочника» (APK, 5 МБ). При установке телефон спросит разрешение — это нормально.</p>
-      <p class="qr-ios"><b>iPhone:</b> откройте этот сайт в Safari → «Поделиться» → «На экран «Домой»».</p>
-    </div>
-  </section>
+  <div class="get-app" id="get-app" hidden>
+    <button class="chip" id="btn-install" type="button" aria-haspopup="dialog">📱 Установить приложение на телефон</button>
+  </div>
 </main>
 
 <p class="get-apk" id="get-apk" hidden>
@@ -149,9 +144,38 @@
   <button class="link-btn cat-close" id="cat-close" type="button">Отмена</button>
 </section>
 
+<section class="sheet install-sheet" id="install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-h" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 id="install-h" tabindex="-1">Приложение на телефон</h2>
+  <div class="os-tabs" role="tablist" aria-label="Телефон">
+    <button type="button" role="tab" id="tab-android" aria-selected="true" aria-controls="pane-android">Android</button>
+    <button type="button" role="tab" id="tab-ios" aria-selected="false" aria-controls="pane-ios" tabindex="-1">iPhone</button>
+  </div>
+  <div class="os-pane" id="pane-android" role="tabpanel" aria-labelledby="tab-android">
+    <img src="img/qr-apk.svg" width="168" height="168" alt="QR-код: скачать приложение для Android">
+    <ol class="rules">
+      <li>Наведите камеру телефона на код — скачается файл установки «Я — сказочника» (APK, 5 МБ).</li>
+      <li>Откройте скачанный файл. Телефон спросит разрешение на установку — это нормально, разрешите.</li>
+      <li>На экране появится иконка «Я — сказочник».</li>
+    </ol>
+  </div>
+  <div class="os-pane" id="pane-ios" role="tabpanel" aria-labelledby="tab-ios" hidden>
+    <img src="img/qr-site.svg" width="168" height="168" alt="QR-код: открыть сайт на iPhone">
+    <ol class="rules">
+      <li>Наведите камеру iPhone на код — сайт откроется в Safari. Или отправьте себе ссылку кнопкой ниже.</li>
+      <li>Нажмите «Поделиться» — квадрат со стрелкой вверх. Если его не видно, сначала «•••».</li>
+      <li>Выберите «На экран «Домой»» и нажмите «Добавить».</li>
+    </ol>
+  </div>
+  <div class="install-actions">
+    <button class="chip" id="btn-send-link" type="button" hidden>✉️ Отправить ссылку на телефон</button>
+  </div>
+  <button class="btn-primary" id="install-close" type="button">Понятно</button>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="cards.js?v=27" defer></script>
-<script src="app.js?v=27" defer></script>
+<script src="cards.js?v=28" defer></script>
+<script src="app.js?v=28" defer></script>
 </body>
 </html>
