@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=28">
+<link rel="stylesheet" href="app.css?v=29">
 </head>
 <body>
 <a class="skip" href="#stage">К карточке</a>
@@ -23,6 +23,10 @@
 <header class="top">
   <h1 class="brand"><img class="lamp" src="img/lamp.webp?v=2" alt="" width="160" height="337"><span class="brand-text">Я — сказочник</span></h1>
   <div class="top-actions">
+    <button class="icon-btn pill-btn" id="btn-install" type="button" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>
+      <span>Установить на телефон</span>
+    </button>
     <button class="icon-btn" id="btn-voice" aria-pressed="false" aria-label="Озвучивать карточки" title="Озвучивать карточки">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
     </button>
@@ -91,10 +95,6 @@
     <ol class="trail" id="trail"></ol>
     <p class="trail-empty" id="trail-empty">Здесь будут собираться вытянутые карточки — по ним удобно вспомнить сюжет.</p>
   </section>
-
-  <div class="get-app" id="get-app" hidden>
-    <button class="chip" id="btn-install" type="button" aria-haspopup="dialog">📱 Установить приложение на телефон</button>
-  </div>
 </main>
 
 <p class="get-apk" id="get-apk" hidden>
@@ -175,7 +175,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="cards.js?v=28" defer></script>
-<script src="app.js?v=28" defer></script>
+<script src="cards.js?v=29" defer></script>
+<script src="app.js?v=29" defer></script>
 </body>
 </html>

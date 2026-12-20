@@ -392,7 +392,7 @@
   const touch = matchMedia('(pointer: coarse)').matches; // на компьютере APK не нужен
   if (touch && !inTelegram && !standalone && !apple) $('get-apk').hidden = false;
   if (apple && !inTelegram && !standalone) $('get-ios').hidden = false;   // iPhone/iPad: как добавить на экран «Домой»
-  if (!touch && !inTelegram && !standalone) $('get-app').hidden = false;   // компьютер: кнопка с QR-кодами для телефона
+  if (!touch && !inTelegram && !standalone) $('btn-install').hidden = false;   // компьютер: кнопка в шапке → окно с QR-кодами для телефона
 
   if (inTelegram) {
     document.documentElement.classList.add('in-telegram');

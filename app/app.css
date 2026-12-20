@@ -71,6 +71,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .icon-btn:hover { color: var(--text); }
 .icon-btn[aria-pressed="true"] { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
 .icon-btn[aria-pressed="false"] .wave { opacity: .35; }
+.pill-btn { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px 0 12px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.pill-btn[hidden] { display: none; }
 
 /* layout */
 .main {
@@ -79,11 +81,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 900px) {
-  .main { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); grid-template-rows: auto 1fr auto; align-items: start; gap: 22px 36px; padding-top: 18px; }
+  .main { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); grid-template-rows: auto 1fr; align-items: start; gap: 22px 36px; padding-top: 18px; }
   .stage { grid-row: 1 / span 2; }
-  /* кнопка «Установить приложение» — под карточкой, в левой колонке; «Ваша сказка» тянется рядом с ней */
-  .get-app { grid-column: 1; grid-row: 3; margin: 0; }
-  .trail-sec { grid-row: 2 / span 2; }
 }
 
 /* stage */
@@ -128,8 +127,6 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
 .ios-steps li + li { margin-top: 6px; }
 .ios-steps svg { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: var(--gold-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.get-app { text-align: center; margin: 0 16px 22px; }
-.get-app[hidden] { display: none; }
 .install-sheet h2 { margin-bottom: 12px; }
 .os-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(0, 0, 0, .2); }
 .os-tabs button { border: 0; border-radius: 999px; padding: 6px 18px; min-height: 36px; background: none; color: var(--muted); font-weight: 700; font-size: 15px; }
