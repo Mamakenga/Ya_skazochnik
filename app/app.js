@@ -434,7 +434,7 @@
   el.sheetClose.addEventListener('click', closeSheet);
 
   /* ---------- окно «Установить приложение на телефон» (на компьютере) ---------- */
-  const installSheet = $('install-sheet'), siteUrl = 'https://mamakenga.github.io/Ya_skazochnik/';
+  const installSheet = $('install-sheet'), siteUrl = 'https://skazka.webify.group/';
   const tabs = [$('tab-android'), $('tab-ios')];
   function pickOs(tab) {
     for (const t of tabs) {

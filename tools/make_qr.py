@@ -5,8 +5,8 @@ import os
 import qrcode
 
 CODES = {
-    'qr-apk.svg': ('https://mamakenga.github.io/Ya_skazochnik/ya-skazochnik.apk', 'QR-код: скачать приложение для Android'),
-    'qr-site.svg': ('https://mamakenga.github.io/Ya_skazochnik/', 'QR-код: открыть сайт на iPhone'),
+    'qr-apk.svg': ('https://skazka.webify.group/ya-skazochnik.apk', 'QR-код: скачать приложение для Android'),
+    'qr-site.svg': ('https://skazka.webify.group/', 'QR-код: открыть сайт на iPhone'),
 }
 INK, EYE, PAPER = '#241b3d', '#3a2410', '#f8e8c2'
 
