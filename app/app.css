@@ -383,3 +383,11 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   .cat-item b { font-size: 17px; }
   .cat-item span { font-size: 13px; }
 }
+
+/* ================= Компьютер: правая колонка (колода + финалы) по высоте карточки слева ================= */
+@media (min-width: 900px) {
+  .controls { height: var(--card-h, auto); grid-template-rows: minmax(0, 1fr) auto; }
+  .story-col, .story-col .draw-story { min-height: 0; }
+  /* колода растягивается по свободной высоте, сохраняя квадрат */
+  .draw-story .deck { flex: 1 1 0; min-height: 120px; width: auto; max-width: 100%; aspect-ratio: 1; }
+}
