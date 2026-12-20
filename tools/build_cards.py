@@ -54,7 +54,8 @@ def webp(kind, src_name, cid):
     png = os.path.join(SRC, kind, src_name + '.png')
     # пересобираем, если WebP ещё нет или исходник новее
     if not os.path.exists(dst) or os.path.getmtime(png) > os.path.getmtime(dst):
-        Image.open(png).convert('RGB').save(dst, 'WEBP', quality=82, method=6)
+        # прозрачность сохраняем: у карточек скруглённые прозрачные уголки, без неё они заливаются белым/чёрным
+        Image.open(png).convert('RGBA').save(dst, 'WEBP', quality=82, alpha_quality=90, method=6)
     seen.add(os.path.join(d, cid + '.webp'))
     # «отпечаток» картинки: изменилась картинка — изменится адрес, и телефоны скачают новую
     return hashlib.md5(open(dst, 'rb').read()).hexdigest()[:8]
