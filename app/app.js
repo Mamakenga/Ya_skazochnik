@@ -385,6 +385,12 @@
   let tg = null;
   function haptic() { try { tg?.HapticFeedback?.impactOccurred('medium'); } catch {} }
   const inTelegram = /tgWebApp(Data|Platform|Version)=/.test(location.hash + location.search) || !!window.TelegramWebviewProxy;
+  // Кнопка «Скачать приложение для Android»: не показываем в Telegram, на iPhone/iPad
+  // и внутри уже установленного приложения (APK и установленный сайт открываются как standalone)
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone || document.referrer.startsWith('android-app://');
+  const apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!inTelegram && !standalone && !apple) $('get-apk').hidden = false;
+
   if (inTelegram) {
     document.documentElement.classList.add('in-telegram');
     const s = document.createElement('script');

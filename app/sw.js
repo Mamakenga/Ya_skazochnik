@@ -1,6 +1,6 @@
 // Офлайн-режим: оболочка приложения кешируется при установке,
 // картинки карточек и шрифты — по мере просмотра (а потом в фоне догружаются все).
-const VERSION = 'v19';
+const VERSION = 'v20';
 const SHELL = `shell-${VERSION}`;
 const MEDIA = 'media-v2'; // новая колода (декабрь 2026): старые картинки и озвучку выбрасываем
 const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'cards.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'favicon.ico', 'icons/favicon-32.png', 'img/back-story.webp', 'img/back-final.webp', 'img/back-happy.webp', 'img/back-sad.webp', 'img/lamp.webp'];
@@ -21,6 +21,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname === 'telegram.org') return;
+  // APK (5 МБ) не кладём в кеш — просто скачивание из сети
+  if (url.pathname.endsWith('.apk')) return;
   // запросы с Range (аудио в Safari) отдаём сети — кешированный целиком ответ на них не подходит
   if (req.headers.has('range')) return;
 

@@ -8,3 +8,6 @@ source/backs/
 обновить/
 source/story_old/
 source/final_old/
+
+# APK: проект, ключ подписи и пароль — только локально (ключ сохранить в надёжном месте!)
+android/
