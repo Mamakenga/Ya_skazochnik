@@ -391,6 +391,8 @@
   const apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const touch = matchMedia('(pointer: coarse)').matches; // на компьютере APK не нужен
   if (touch && !inTelegram && !standalone && !apple) $('get-apk').hidden = false;
+  if (apple && !inTelegram && !standalone) $('get-ios').hidden = false;   // iPhone/iPad: как добавить на экран «Домой»
+  if (!touch && !inTelegram && !standalone) $('get-qr').hidden = false;   // компьютер: QR-код для телефона с Android
 
   if (inTelegram) {
     document.documentElement.classList.add('in-telegram');
