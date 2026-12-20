@@ -79,8 +79,11 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 900px) {
-  .main { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); grid-template-rows: auto 1fr; align-items: start; gap: 22px 36px; padding-top: 18px; }
+  .main { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); grid-template-rows: auto 1fr auto; align-items: start; gap: 22px 36px; padding-top: 18px; }
   .stage { grid-row: 1 / span 2; }
+  /* плашка с QR — под карточкой, в левой колонке; «Ваша сказка» тянется рядом с ней */
+  .get-qr { grid-column: 1; grid-row: 3; margin: 0; max-width: none; }
+  .trail-sec { grid-row: 2 / span 2; }
 }
 
 /* stage */
