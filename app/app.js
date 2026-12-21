@@ -479,12 +479,6 @@
     else if (e.key === '?') openSheet();
   });
 
-  /* ---------- высота карточки → CSS: правая колонка на компьютере выравнивается по её нижнему краю ---------- */
-  if ('ResizeObserver' in window) {
-    const mainEl = document.querySelector('.main');
-    new ResizeObserver(([e]) => mainEl.style.setProperty('--card-h', e.contentRect.height + 'px')).observe($('card-wrap'));
-  }
-
   /* ---------- старт ---------- */
   if (state.current && state.trail.includes(state.current)) show(state.current, false);
   else renderTrail();
