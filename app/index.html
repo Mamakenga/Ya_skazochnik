@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=32">
+<link rel="stylesheet" href="app.css?v=33">
 </head>
 <body>
 <a class="skip" href="#stage">К карточке</a>
@@ -69,22 +69,12 @@
       </button>
       <button class="cat-btn" id="btn-cat" type="button" aria-haspopup="dialog">Выбрать категорию<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     </div>
-    <div class="finals" role="group" aria-labelledby="finals-h">
-      <h2 class="finals-h" id="finals-h">Финал</h2>
-      <div class="finals-row">
-      <button class="draw draw-final draw-any" data-mood="any" id="btn-final" type="button" aria-label="Финал: любой">
+    <div class="story-col final-col">
+      <button class="draw draw-story draw-final" id="btn-final" type="button">
         <span class="deck"><i aria-hidden="true"></i><i aria-hidden="true"></i><i class="deck-top" aria-hidden="true"></i><b class="deck-count" id="count-any"></b></span>
-        <span class="draw-text"><span class="draw-label">Любой</span></span>
+        <span class="draw-text"><span class="draw-label">Финал</span></span>
       </button>
-      <button class="draw draw-final draw-happy" data-mood="happy" type="button" aria-label="Финал: счастливый">
-        <span class="deck"><i aria-hidden="true"></i><i aria-hidden="true"></i><i class="deck-top" aria-hidden="true"></i><b class="deck-count" id="count-happy"></b></span>
-        <span class="draw-text"><span class="draw-label">Счастливый</span></span>
-      </button>
-      <button class="draw draw-final draw-sad" data-mood="sad" type="button" aria-label="Финал: грустный">
-        <span class="deck"><i aria-hidden="true"></i><i aria-hidden="true"></i><i class="deck-top" aria-hidden="true"></i><b class="deck-count" id="count-sad"></b></span>
-        <span class="draw-text"><span class="draw-label">Грустный</span></span>
-      </button>
-      </div>
+      <button class="cat-btn" id="btn-mood" type="button" aria-haspopup="dialog">Выбрать финал<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     </div>
   </section>
 
@@ -123,7 +113,7 @@
   <ol class="rules">
     <li><b>Начните с карточки.</b> Нажмите «Тяни карту» — на ней может оказаться герой, место, волшебный предмет или событие. С него и начинается сказка.</li>
     <li><b>Открывайте новую карточку в любой момент:</b> когда понадобится подсказка или просто ради необычного поворота сюжета. Нужен кто-то или что-то конкретное — нажмите «Выбрать категорию» под колодой: персонаж, место, предмет, событие и другие. Карточка не подошла — «Другую» под ней вернёт её в колоду.</li>
-    <li><b>Пора заканчивать?</b> Когда решите, что сказке уже пора подходить к концу, нажмите «Финал». А потом постарайтесь привести сказку к той концовке, которая выпала. Под кнопкой можно выбрать, какой будет финал: счастливый, грустный или любой.</li>
+    <li><b>Пора заканчивать?</b> Когда решите, что сказке уже пора подходить к концу, нажмите «Финал». А потом постарайтесь привести сказку к той концовке, которая выпала. Хотите определённую концовку — нажмите «Выбрать финал» под колодой: счастливый, грустный или любой.</li>
     <li><b>Играйте вместе.</b> Тяните карточки по очереди и продолжайте историю друг за другом — каждый добавляет свой кусочек.</li>
   </ol>
   <h3 class="rules-h">Подсказки</h3>
@@ -142,6 +132,18 @@
   <p class="cat-lead">Выберите категорию — выпадет случайная карточка из неё.</p>
   <ul class="cat-list" id="cat-list"></ul>
   <button class="link-btn cat-close" id="cat-close" type="button">Отмена</button>
+</section>
+
+<section class="sheet cat-sheet" id="mood-sheet" role="dialog" aria-modal="true" aria-labelledby="mood-h" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 id="mood-h" tabindex="-1">Какой будет финал?</h2>
+  <p class="cat-lead">Выберите — выпадет случайный финал такого типа.</p>
+  <ul class="cat-list" id="mood-list">
+    <li><button class="cat-item mood-item" type="button" data-mood="happy"><b>Счастливый</b><span>всё закончится хорошо</span><em id="count-happy" title="Осталось в колоде"></em></button></li>
+    <li><button class="cat-item mood-item" type="button" data-mood="sad"><b>Грустный</b><span>сказка закончится печально</span><em id="count-sad" title="Осталось в колоде"></em></button></li>
+    <li><button class="cat-item mood-item" type="button" data-mood="any"><b>Любой</b><span>пусть решит колода</span><em id="count-any2" title="Осталось в колоде"></em></button></li>
+  </ul>
+  <button class="link-btn cat-close" id="mood-close" type="button">Отмена</button>
 </section>
 
 <section class="sheet install-sheet" id="install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-h" hidden>
@@ -175,7 +177,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="cards.js?v=32" defer></script>
-<script src="app.js?v=32" defer></script>
+<script src="cards.js?v=33" defer></script>
+<script src="app.js?v=33" defer></script>
 </body>
 </html>

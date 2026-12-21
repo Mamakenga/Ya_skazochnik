@@ -181,10 +181,12 @@
     const n = { story: state.deck.story.length, happy: state.deck.happy.length, sad: state.deck.sad.length };
     n.any = n.happy + n.sad;
     for (const [k, v] of Object.entries(n)) {
-      const b = $(`count-${k}`); if (!b) continue;
-      b.textContent = v;
-      b.title = `Осталось в колоде: ${v}`;
-      b.setAttribute('aria-label', `осталось ${v}`);
+      for (const b of [$(`count-${k}`), $(`count-${k}2`)]) {
+        if (!b) continue;
+        b.textContent = v;
+        b.title = `Осталось в колоде: ${v}`;
+        b.setAttribute('aria-label', `осталось ${v}`);
+      }
     }
     el.voice.setAttribute('aria-pressed', String(state.voice));
   }
@@ -266,7 +268,7 @@
 
   // Верхняя карта колоды рубашкой вверх летит на стол и переворачивается (дальше её «довернёт» анимация flip)
   function flyCard(kind, mood) {
-    const btn = kind === 'story' ? el.story : document.querySelector(`.draw-final[data-mood="${mood}"]`);
+    const btn = kind === 'story' ? el.story : el.final;
     const back = kind === 'story' ? 'story' : mood === 'any' ? 'final' : mood;
     const top = btn.querySelector('.deck-top');
     const wrap = $('card-wrap');
@@ -419,7 +421,12 @@
 
   /* ---------- события ---------- */
   el.story.addEventListener('click', () => draw('story'));
-  document.querySelectorAll('.draw-final').forEach(b => b.addEventListener('click', () => draw('final', b.dataset.mood)));
+  el.final.addEventListener('click', () => draw('final'));
+  // «Выбрать финал»: счастливый / грустный / любой — как «Выбрать категорию»
+  const moodSheet = $('mood-sheet');
+  $('btn-mood').addEventListener('click', () => openSheet(moodSheet));
+  $('mood-close').addEventListener('click', closeSheet);
+  moodSheet.querySelectorAll('.mood-item').forEach(b => b.addEventListener('click', () => { closeSheet(); draw('final', b.dataset.mood); }));
   el.newBtn.addEventListener('click', newStory);
   el.say.addEventListener('click', speak);
   el.voice.addEventListener('click', () => {

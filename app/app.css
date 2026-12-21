@@ -283,21 +283,12 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 .draw-story .draw-text { align-items: center; }
 .draw-story .draw-label { font-size: 34px; }
 
-/* Финал — три колоды в ряд */
-.finals { border: 1px solid var(--line); border-radius: 18px; padding: 10px 10px 12px;
-  background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }
-.finals-h { margin: 0 0 8px; text-align: center; font: 700 26px/1.1 var(--serif); color: #c9f0d4; text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
-  display: flex; align-items: center; gap: 12px; }
-.finals-h::before, .finals-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 240, 212, .5), transparent); }
-.finals-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.draw-final { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 10px 2px 8px; gap: 8px; border-radius: 14px; }
-.draw-final:hover { background: rgba(255, 217, 142, .07); border-color: rgba(255, 217, 142, .3); box-shadow: none; }
-.draw-final .deck { width: clamp(72px, 22vw, 96px); }
-.draw-final .draw-label { font-size: clamp(17px, 4.8vw, 21px); }
-.draw-final .draw-meta { font-size: 11.5px; }
-.draw-happy { color: #ffe39a; }
-.draw-sad { color: #c4c8ff; }
-
+/* Финал — вторая колода того же размера; тип финала — кнопкой «Выбрать финал» под ней */
+.draw-final { color: #c9f0d4; }
+.draw-final .deck-count { background: radial-gradient(circle at 35% 30%, #f1fff4, #a6e3b9 60%, #5ea57a); color: #173826; border-color: rgba(241, 255, 244, .9); }
+.final-col .cat-btn { color: #c9f0d4; border-color: rgba(201, 240, 212, .35); }
+.final-col .cat-btn:hover { border-color: rgba(201, 240, 212, .75); }
+.controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* «Ваша сказка» — полупрозрачная панель */
 .trail-sec {
@@ -363,18 +354,11 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   .card-tools { margin-top: 8px; }
   .chip { min-height: 34px; padding: 4px 14px; font-size: 14px; }
 
-  .controls { grid-template-columns: minmax(96px, .8fr) minmax(0, 2.2fr); gap: 8px; align-items: stretch; }
+  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
   .draw-story { padding: 10px 4px 8px; gap: 6px; border-radius: 14px; justify-content: center; }
   .draw-story .deck { width: clamp(64px, 20vw, 84px); }
   .draw-story .draw-label { font-size: clamp(16px, 4.6vw, 19px); line-height: 1.05; text-align: center; white-space: normal; }
-  .finals { padding: 6px 4px 6px; border-radius: 14px; }
-  .finals-h { font-size: 17px; margin: 0 0 4px; gap: 8px; }
-  .finals-row { gap: 2px; }
-  .draw-final { padding: 6px 0 4px; gap: 5px; }
-  .draw-final .deck { width: clamp(44px, 14vw, 60px); }
-  .draw-final .draw-label { font-size: clamp(12px, 3.5vw, 14px); }
   .deck-count { font-size: 11px; }
-  .draw-final .deck-count { font-size: 9.5px; }
   .draw:hover .deck-top, .draw:focus-visible .deck-top { transform: translateY(-8%) rotate(-3deg); }
   .story-col { gap: 6px; }
   .cat-btn { align-self: stretch; min-height: 0; padding: 5px 4px; border-radius: 12px; font-size: 12px; gap: 3px; }
@@ -386,7 +370,8 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 
 /* ================= Компьютер: правая колонка (колода + финалы) по высоте карточки слева ================= */
 @media (min-width: 900px) {
-  .controls { height: var(--card-h, auto); grid-template-rows: minmax(0, 1fr) auto; }
+  /* две колоды одна под другой, поровну делят высоту */
+  .controls { height: var(--card-h, auto); grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .story-col, .story-col .draw-story { min-height: 0; }
   /* колода растягивается по свободной высоте, сохраняя квадрат */
   .draw-story .deck { flex: 1 1 0; min-height: 120px; width: auto; max-width: 100%; aspect-ratio: 1; }
