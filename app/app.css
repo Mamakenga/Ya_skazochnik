@@ -375,4 +375,17 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   /* contain: size — высота блока берётся от сетки (по левой колонке), а не от числа карточек; лишние листаются внутри */
   .trail-sec { align-self: stretch; contain: size; min-height: 0; display: flex; flex-direction: column; }
   .trail { flex: 1 1 0; min-height: 0; overflow-y: auto; align-content: flex-start; }
+
+  /* Всё на одном экране: размер карточки — от высоты окна. Кнопки под карточкой висят поверх отступа
+     и не влияют на сетку — поэтому «Ваша сказка» кончается ровно по низу карточки и ничего не дёргается. */
+  :root { --card: clamp(340px, calc(100dvh - var(--top-h, 72px) - 112px), 560px); }
+  .main { grid-template-columns: var(--card) minmax(320px, 1fr); padding-bottom: 0; }
+  .stage { position: relative; align-self: start; }
+  .card-wrap { width: var(--card); max-width: none; }
+  .card-tools, .kbd-hint { position: absolute; left: 0; right: 0; margin: 0; }
+  .card-tools { top: calc(100% + 12px); }
+  .kbd-hint { top: calc(100% + 66px); }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  html, body { overflow: hidden; }
 }
