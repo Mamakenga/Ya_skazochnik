@@ -371,7 +371,8 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .draw-story { padding: 14px 8px 12px; gap: 8px; }
   .draw-story .deck { width: clamp(110px, 10.5vw, 150px); }
-  .draw-story .draw-label { font-size: clamp(24px, 2.2vw, 30px); text-align: center; }
+  /* подпись колоды меняется («Что дальше?» / «Поворот сюжета») — место всегда на две строки, чтобы колода не меняла высоту */
+  .draw-story .draw-label { font-size: clamp(24px, 2.2vw, 30px); text-align: center; min-height: 2.2em; display: grid; place-items: center; }
   /* contain: size — высота блока берётся от сетки (по левой колонке), а не от числа карточек; лишние листаются внутри */
   .trail-sec { align-self: stretch; contain: size; min-height: 0; display: flex; flex-direction: column; }
   .trail { flex: 1 1 0; min-height: 0; overflow-y: auto; align-content: flex-start; }
