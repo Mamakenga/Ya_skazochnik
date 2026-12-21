@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=33">
+<link rel="stylesheet" href="app.css?v=34">
 </head>
 <body>
 <a class="skip" href="#stage">К карточке</a>
@@ -88,20 +88,9 @@
   </section>
 </main>
 
-<p class="get-apk" id="get-apk" hidden>
-  <a class="chip apk-btn" href="ya-skazochnik.apk" download="ya-skazochnik.apk">📱 Скачать приложение для Android</a>
-  <span class="apk-note">Файл APK (5 МБ) — для установки «Я — сказочника» на телефон с Android. При установке телефон спросит разрешение — это нормально.</span>
+<p class="get-apk" id="get-app" hidden>
+  <button class="chip apk-btn" id="btn-get-app" type="button" aria-haspopup="dialog">📱 Скачать приложение</button>
 </p>
-
-<details class="get-ios" id="get-ios" hidden>
-  <summary class="chip">📱 Установить на iPhone</summary>
-  <ol class="ios-steps">
-    <li>Откройте этот сайт в <b>Safari</b>.</li>
-    <li>Нажмите «Поделиться» — квадрат со стрелкой вверх <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>. Если его не видно, сначала нажмите «•••».</li>
-    <li>Выберите «На экран «Домой»» и нажмите «Добавить».</li>
-  </ol>
-  <p class="apk-note">Появится иконка «Я — сказочник»: приложение откроется на весь экран и будет работать без интернета.</p>
-</details>
 
 
 
@@ -146,6 +135,30 @@
   <button class="link-btn cat-close" id="mood-close" type="button">Отмена</button>
 </section>
 
+<section class="sheet app-sheet" id="app-sheet" role="dialog" aria-modal="true" aria-labelledby="app-h" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 id="app-h" tabindex="-1">Приложение на телефон</h2>
+  <div id="app-android">
+    <p class="rules-lead">Установите «Я — сказочника» на телефон: он откроется на весь экран и будет работать без интернета.</p>
+    <a class="btn-primary app-dl" href="ya-skazochnik.apk" download="ya-skazochnik.apk">Скачать для Android</a>
+    <ol class="rules">
+      <li>Нажмите кнопку — скачается файл установки (APK, 5 МБ).</li>
+      <li>Откройте скачанный файл. Телефон спросит разрешение на установку — это нормально, разрешите.</li>
+      <li>На экране появится иконка «Я — сказочник».</li>
+    </ol>
+  </div>
+  <div id="app-ios" hidden>
+    <p class="rules-lead">На iPhone приложение ставится прямо из браузера — скачивать ничего не нужно.</p>
+    <ol class="rules ios-steps">
+      <li>Откройте этот сайт в <b>Safari</b>.</li>
+      <li>Нажмите «Поделиться» — квадрат со стрелкой вверх <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>. Если его не видно, сначала нажмите «•••».</li>
+      <li>Выберите «На экран «Домой»» и нажмите «Добавить».</li>
+    </ol>
+    <p class="apk-note">Появится иконка «Я — сказочник»: приложение откроется на весь экран и будет работать без интернета.</p>
+  </div>
+  <button class="link-btn cat-close" id="app-close" type="button">Закрыть</button>
+</section>
+
 <section class="sheet install-sheet" id="install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-h" hidden>
   <div class="sheet-grip" aria-hidden="true"></div>
   <h2 id="install-h" tabindex="-1">Приложение на телефон</h2>
@@ -177,7 +190,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="cards.js?v=33" defer></script>
-<script src="app.js?v=33" defer></script>
+<script src="cards.js?v=34" defer></script>
+<script src="app.js?v=34" defer></script>
 </body>
 </html>

@@ -392,8 +392,9 @@
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone || document.referrer.startsWith('android-app://');
   const apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const touch = matchMedia('(pointer: coarse)').matches; // на компьютере APK не нужен
-  if (touch && !inTelegram && !standalone && !apple) $('get-apk').hidden = false;
-  if (apple && !inTelegram && !standalone) $('get-ios').hidden = false;   // iPhone/iPad: как добавить на экран «Домой»
+  // телефон: кнопка «Скачать приложение» внизу → окно: Android — ссылка на APK, iPhone/iPad — как добавить на экран «Домой»
+  if ((touch || apple) && !inTelegram && !standalone) $('get-app').hidden = false;
+  $('app-android').hidden = apple; $('app-ios').hidden = !apple;
   if (!touch && !inTelegram && !standalone) $('btn-install').hidden = false;   // компьютер: кнопка в шапке → окно с QR-кодами для телефона
 
   if (inTelegram) {
@@ -459,6 +460,8 @@
     });
   });
   $('btn-install').addEventListener('click', () => openSheet(installSheet));
+  $('btn-get-app').addEventListener('click', () => openSheet($('app-sheet')));
+  $('app-close').addEventListener('click', closeSheet);
   $('install-close').addEventListener('click', closeSheet);
   $('btn-send-link').addEventListener('click', async () => {
     // «Поделиться» системы (почта, мессенджеры), а если его нет — копируем ссылку
