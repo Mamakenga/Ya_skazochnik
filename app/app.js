@@ -426,7 +426,18 @@
   function askConsent() {
     if (consent() || GA_ID === 'G-XXXXXXXXXX' || openSh) return;
     consentBar.hidden = false;
+    alignConsent();
   }
+  // на компьютере — ровно по ширине колонки «Ваша сказка»
+  function alignConsent() {
+    if (consentBar.hidden) return;
+    const col = document.querySelector('.trail-sec');
+    if (innerWidth < 900 || !col) { consentBar.classList.remove('aligned'); consentBar.style.left = consentBar.style.width = ''; return; }
+    const r = col.getBoundingClientRect();
+    consentBar.classList.add('aligned');
+    consentBar.style.left = r.left + 'px'; consentBar.style.width = r.width + 'px';
+  }
+  addEventListener('resize', alignConsent);
   function answerConsent(yes) {
     try { localStorage.setItem(CONSENT, yes ? 'yes' : 'no'); } catch {}
     consentBar.hidden = true;

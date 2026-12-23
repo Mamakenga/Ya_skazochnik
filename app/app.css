@@ -316,12 +316,12 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
   position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
   width: min(560px, calc(100% - 24px)); z-index: 25;
   display: flex; gap: 12px 16px; align-items: center; flex-wrap: wrap;
-  padding: 12px 14px 12px 18px; border-radius: 16px;
-  background: rgba(37, 28, 64, .78); color: var(--text); border: 1px solid var(--line);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  padding: 14px 16px; border-radius: 16px;
+  background: rgba(30, 22, 54, .55); color: var(--text); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   box-shadow: var(--shadow); animation: fade .3s ease-out;
 }
-.consent-text { flex: 1 1 260px; margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.consent-text { flex: 1 1 260px; margin: 0; font-size: 14px; line-height: 1.4; color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
 .consent-btns { display: flex; gap: 8px; margin-left: auto; }
 .consent-btns button { min-height: 40px; padding: 0 16px; border-radius: 12px; font: 700 15px/1 var(--sans); cursor: pointer; }
 .consent-no { background: transparent; color: var(--text); border: 1px solid var(--line); }
@@ -330,6 +330,8 @@ kbd { font: 12px var(--sans); border: 1px solid var(--line); border-bottom-width
 /* На компьютере — в правом нижнем углу, чтобы не закрывать карточку и «Прочитать вслух» */
 @media (min-width: 900px) {
   .consent { left: auto; right: calc(20px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); transform: none; width: min(400px, calc(100% - 40px)); }
+  /* app.js подгоняет left/width под колонку «Ваша сказка» */
+  .consent.aligned { right: auto; }
   .consent-text { flex-basis: 100%; }
 }
 
