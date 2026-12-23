@@ -213,6 +213,7 @@
     state.last = { kind, mood, cat };
     save();
     haptic();
+    track(kind === 'story' ? 'draw_story' : 'draw_final', { card_id: id, mood, category: cat || (kind === 'story' ? 'random' : '') });
     Promise.all([flyCard(kind, mood), ready(id)]).then(() => {
       busy = false;
       show(id, true);
@@ -238,6 +239,7 @@
     state.trail.push(id);
     save();
     haptic();
+    track('another_card', { card_id: id, kind: last.kind });
     Promise.all([flyCard(last.kind, last.mood), ready(id)]).then(() => { busy = false; show(id, true); save(); if (state.voice) speak(); preloadNext(); });
   }
 
@@ -302,6 +304,7 @@
   function newStory() {
     if (!state.trail.length) return;
     const prev = { trail: state.trail.slice(), current: state.current };
+    track('new_story', { cards: prev.trail.length });
     state.trail = []; state.current = null;
     el.card.hidden = true; el.tools.hidden = true; el.placeholder.hidden = false;
     renderTrail(); save();
@@ -363,6 +366,7 @@
     tg?.BackButton?.hide();
     lastFocus?.focus?.({ preventScroll: true });
     if (sh === el.sheet) try { localStorage.setItem(KEY + ':seen', '1'); } catch {}
+    setTimeout(askConsent, 500);
   }
 
   /* ---------- тост ---------- */
@@ -397,6 +401,41 @@
   $('app-android').hidden = apple; $('app-ios').hidden = !apple;
   if (!touch && !inTelegram && !standalone) $('btn-install').hidden = false;   // компьютер: кнопка в шапке → окно с QR-кодами для телефона
 
+  /* ---------- статистика: Google Analytics, только после «Да» в плашке ----------
+     До согласия счётчик вообще не загружается и ничего не отправляет (базовый режим согласия).
+     Адрес отправляем без хвоста #tgWebAppData — в нём имя и id пользователя Telegram. */
+  const GA_ID = 'G-XXXXXXXXXX';
+  const CONSENT = KEY + ':stats';
+  const platform = inTelegram ? 'telegram' : standalone ? 'app' : 'web';
+  let gaOn = false;
+  function consent() { try { return localStorage.getItem(CONSENT); } catch { return null; } }
+  function startStats() {
+    if (gaOn || !/^G-[A-Z0-9]+$/.test(GA_ID) || GA_ID === 'G-XXXXXXXXXX') return;
+    gaOn = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('set', 'user_properties', { platform });
+    gtag('config', GA_ID, { page_location: location.origin + location.pathname, page_referrer: inTelegram ? '' : document.referrer, platform });
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+  }
+  function track(name, params = {}) { if (gaOn) try { gtag('event', name, { platform, ...params }); } catch {} }
+  const consentBar = $('consent');
+  function askConsent() {
+    if (consent() || GA_ID === 'G-XXXXXXXXXX' || openSh) return;
+    consentBar.hidden = false;
+  }
+  function answerConsent(yes) {
+    try { localStorage.setItem(CONSENT, yes ? 'yes' : 'no'); } catch {}
+    consentBar.hidden = true;
+    if (yes) startStats();
+  }
+  $('consent-yes').addEventListener('click', () => answerConsent(true));
+  $('consent-no').addEventListener('click', () => answerConsent(false));
+  if (consent() === 'yes') startStats();
+
   if (inTelegram) {
     document.documentElement.classList.add('in-telegram');
     const s = document.createElement('script');
@@ -429,9 +468,10 @@
   $('mood-close').addEventListener('click', closeSheet);
   moodSheet.querySelectorAll('.mood-item').forEach(b => b.addEventListener('click', () => { closeSheet(); draw('final', b.dataset.mood); }));
   el.newBtn.addEventListener('click', newStory);
-  el.say.addEventListener('click', speak);
+  el.say.addEventListener('click', () => { track('read_aloud'); speak(); });
   el.voice.addEventListener('click', () => {
     state.voice = !state.voice; save(); renderMeta();
+    track('voice_toggle', { on: state.voice ? 'yes' : 'no' });
     toast(state.voice ? 'Карточки будут читаться вслух' : 'Озвучка выключена');
     if (state.voice) speak(); else synth?.cancel();
   });
@@ -459,11 +499,13 @@
       const n = tabs[(i + 1) % 2]; pickOs(n); n.focus();
     });
   });
-  $('btn-install').addEventListener('click', () => openSheet(installSheet));
-  $('btn-get-app').addEventListener('click', () => openSheet($('app-sheet')));
+  $('btn-install').addEventListener('click', () => { track('install_qr_open'); openSheet(installSheet); });
+  $('btn-get-app').addEventListener('click', () => { track('get_app_open'); openSheet($('app-sheet')); });
+  document.querySelector('.app-dl')?.addEventListener('click', () => track('apk_download'));
   $('app-close').addEventListener('click', closeSheet);
   $('install-close').addEventListener('click', closeSheet);
   $('btn-send-link').addEventListener('click', async () => {
+    track('share_link');
     // «Поделиться» системы (почта, мессенджеры), а если его нет — копируем ссылку
     if (navigator.share) { try { await navigator.share({ title: 'Я — сказочник', url: siteUrl }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(siteUrl); toast('Ссылка скопирована — отправьте её себе в мессенджер'); }
@@ -483,7 +525,7 @@
   if (state.current && state.trail.includes(state.current)) show(state.current, false);
   else renderTrail();
   preloadNext();
-  try { if (!localStorage.getItem(KEY + ':seen')) setTimeout(openSheet, 400); } catch {}
+  try { if (!localStorage.getItem(KEY + ':seen')) setTimeout(openSheet, 400); else setTimeout(askConsent, 1500); } catch {}
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(reg => {
