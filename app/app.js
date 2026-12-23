@@ -404,7 +404,7 @@
   /* ---------- статистика: Google Analytics, только после «Да» в плашке ----------
      До согласия счётчик вообще не загружается и ничего не отправляет (базовый режим согласия).
      Адрес отправляем без хвоста #tgWebAppData — в нём имя и id пользователя Telegram. */
-  const GA_ID = 'G-XXXXXXXXXX';
+  const GA_ID = 'G-1R4M9F3F1M';
   const CONSENT = KEY + ':stats';
   const platform = inTelegram ? 'telegram' : standalone ? 'app' : 'web';
   let gaOn = false;
